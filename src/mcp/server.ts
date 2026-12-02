@@ -4,15 +4,16 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerClearCacheTool } from "./tools/clear-cache.js";
+import { registerAssignmentDateTools } from "./tools/assignment-dates.js";
+import { registerCourseTools } from "./tools/courses.js";
+import { registerExtensionTools } from "./tools/extensions.js";
+import { registerMemberTools } from "./tools/members.js";
+import { registerSubmissionTools } from "./tools/submissions.js";
+import type { GsContext } from "../gradescope/api.js";
 import { registerAuthTools, SERVER_INSTRUCTIONS } from "./tools/auth.js";
 import { onAccountChange } from "../auth/session.js";
 import { TTLCache } from "../utils/cache.js";
 import type { FetchLike } from "../gradescope/auth.js";
-
-// Shared cache instance used across all server tools
-const cache = new TTLCache();
-// Another process signing out or switching account must not leave this one serving stale data.
-onAccountChange(() => cache.clear());
 
 /**
  * Create and configure the MCP server instance.
@@ -22,8 +23,11 @@ onAccountChange(() => cache.clear());
  * @returns Object containing configured MCP server and cache instance
  */
 export function createServer(
-  opts: { fetch?: FetchLike } = {}
+  opts: { fetch?: FetchLike; limiter?: GsContext["limiter"]; sleep?: GsContext["sleep"] } = {}
 ): { server: McpServer; cache: TTLCache } {
+  const cache = new TTLCache();
+  // Another process signing out or switching account must not leave this one serving stale data.
+  onAccountChange(() => cache.clear());
   const server = new McpServer(
     {
       name: "gradescope-mcp",
@@ -34,6 +38,12 @@ export function createServer(
 
   // Sign-in tools come first so gradescope_login leads tools/list; data tools register after.
   registerAuthTools(server, { ...opts, cache });
+  const ctx: GsContext = { fetch: opts.fetch, cache, limiter: opts.limiter, sleep: opts.sleep };
+  registerCourseTools(server, ctx);
+  registerSubmissionTools(server, ctx);
+  registerMemberTools(server, ctx);
+  registerExtensionTools(server, ctx);
+  registerAssignmentDateTools(server, ctx);
   registerClearCacheTool(server, cache);
 
   return { server, cache };
