@@ -217,13 +217,13 @@ export function gradersPage(names: string[]): string {
 /** Submission JSON in the shape recorded live for a student's own PDF submission. */
 export function submissionJson(over: Record<string, unknown> = {}): string {
   return JSON.stringify({
-    assignment: { id: 5, title: "HW", total_points: "10.0", template_url: "https://s3.example.test/tpl.pdf?sig=T", timezone: { identifier: "America/New_York" } },
+    assignment: { id: 5, title: "HW", total_points: "10.0", template_url: "https://bucket.s3.amazonaws.com/tpl.pdf?sig=T", timezone: { identifier: "America/New_York" } },
     assignment_submission: { id: 77, status: "processed", score: "8.5", lateness_in_words: null, export_allowed: true, active: true },
     current_user: { id: 1, is_instructor: false, is_admin: false },
     grades_visible: true,
     image_attachments: [],
     paths: { graded_pdf_path: "/courses/1/assignments/5/submissions/77.pdf", original_file_path: "/x" },
-    pdf_attachment: { id: 9, page_count: 2, url: "https://s3.example.test/orig.pdf?sig=S", filename: "scan.pdf", status_string: "ok" },
+    pdf_attachment: { id: 9, page_count: 2, url: "https://bucket.s3.amazonaws.com/orig.pdf?sig=S", filename: "scan.pdf", status_string: "ok" },
     questions: [
       { id: 1, title: "Q one", numbered_title: "1: Q one", index: 1, weight: "4.0" },
       { id: 2, title: "Q two", numbered_title: "2: Q two", index: 2, weight: "6.0" },

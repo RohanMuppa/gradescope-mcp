@@ -38,6 +38,7 @@ export interface GsContext {
 }
 
 const sharedBucket = new TokenBucket(2, 1, 0, 120);
+export const sharedLimiter: Limiter = sharedBucket;
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export const noLimit: Limiter = { consume: async () => undefined };

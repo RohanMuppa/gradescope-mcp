@@ -196,7 +196,7 @@ describe("get_assignment_submission and list_submissions (student)", () => {
     expect(list.json.submissions).toHaveLength(1);
     const res = await call("get_assignment_submission", { courseId: "10", assignmentId: "100" });
     expect(res.json).toMatchObject({ role: "student", score: 8.5, gradedCopyAvailable: true, files: [{ name: "scan.pdf", kind: "uploaded PDF", pages: 2 }] });
-    expect(res.text).not.toContain("s3.example.test");
+    expect(res.text).not.toContain("bucket.s3.amazonaws.com");
     expect(res.json.questions[1].rubric[0]).toMatchObject({ description: "Missing step", applied: true });
   });
 

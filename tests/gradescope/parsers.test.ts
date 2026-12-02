@@ -213,7 +213,7 @@ describe("parseSubmissionJson", () => {
   it("reads scores, rubric, comments, original PDF and the graded copy path", () => {
     const d = parseSubmissionJson(submissionJson(), "77");
     expect(d).toMatchObject({ submissionId: "77", score: 8.5, maxScore: 10, gradesVisible: true, exportAllowed: true, gradedPdfPath: "/courses/1/assignments/5/submissions/77.pdf" });
-    expect(d.originalPdf).toEqual({ url: "https://s3.example.test/orig.pdf?sig=S", filename: "scan.pdf", pages: 2 });
+    expect(d.originalPdf).toEqual({ url: "https://bucket.s3.amazonaws.com/orig.pdf?sig=S", filename: "scan.pdf", pages: 2 });
     expect(d.questions[0]).toMatchObject({ title: "1: Q one", score: 4, maxScore: 4, comments: ["Nice"] });
     expect(d.questions[1].rubric).toEqual([
       { description: "Missing step", points: -1.5, applied: true },
@@ -232,7 +232,7 @@ describe("parseSubmissionJson", () => {
     const d = parseSubmissionJson(
       submissionJson({
         pdf_attachment: undefined,
-        text_files: [{ file: { url: "https://s3.example.test/main.py?sig=1", filename: "main.py" } }, { file: { url: "https://s3.example.test/u.py?sig=2" }, filename: "u.py" }],
+        text_files: [{ file: { url: "https://bucket.s3.amazonaws.com/main.py?sig=1", filename: "main.py" } }, { file: { url: "https://bucket.s3.amazonaws.com/u.py?sig=2" }, filename: "u.py" }],
         autograder_results: { tests: [{ name: "t1", status: "passed", score: "1", max_score: "1" }, { name: "secret", visibility: "hidden" }], output: "ok" },
       }),
       "77"
