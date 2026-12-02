@@ -55,12 +55,17 @@ They are sent to gradescope.com and nowhere else.
 
 To sign out, say *"Sign me out of Gradescope"* or run `npx gradescope-mcp logout`. That signs you out on gradescope.com and deletes the saved file. If you set `GRADESCOPE_EMAIL`/`GRADESCOPE_PASSWORD` in your app config, remove those too. To check who is signed in, run `npx gradescope-mcp status`.
 
+## Several AI apps at once
+
+Each AI app window starts its own small server (about 75 MB). They share one saved login and take turns when the session needs renewing, so they never sign in on top of each other. Signing out in one is noticed by the others on their next request. A server exits by itself when its app closes, and forgets the session and cached data after 10 minutes without use (`GRADESCOPE_MCP_IDLE_SECONDS` changes that).
+
 ## Troubleshooting
 
 - **"Gradescope did not accept that email and password."** Re-type both. SSO users, see the section above.
 - **"Could not reach Gradescope."** Check your internet connection and try again.
 - **Assistant says you're not signed in.** Ask it to sign you in, or run `npx gradescope-mcp login`.
-- **Changed your Gradescope password?** Sign in again and the saved one is replaced.
+- **Changed your Gradescope password?** Sign in again and the saved one is replaced. Until then, automatic sign-in pauses for a minute after Gradescope rejects the old one.
+- **"Another Gradescope sign-in is still running."** Wait a few seconds and try again. `npx gradescope-mcp logout` exits with code 2 in this case and deletes nothing.
 
 ## For developers
 

@@ -1,10 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect } from "vitest";
 import { loadStoredAuth, saveStoredAuth } from "../../src/auth/credentials.js";
-import { authStatus, getSession, loginAndSave, logout, logoutMessage } from "../../src/auth/session.js";
+import { authStatus, dropSessionMemory, getSession, loginAndSave, logout, logoutMessage } from "../../src/auth/session.js";
 import { createMockGradescope, GOOD_EMAIL, GOOD_PASSWORD } from "../helpers/mock-gradescope.js";
 import { useTempConfigDir } from "../helpers/temp-config.js";
 
 useTempConfigDir();
+beforeEach(() => dropSessionMemory());
 
 describe("loginAndSave", () => {
   it("saves only after Gradescope accepts the login", async () => {

@@ -9,6 +9,8 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { runCli } from "./cli.js";
 import { createServer } from "./mcp/server.js";
+import { dropSessionMemory } from "./auth/session.js";
+import { idleMsFromEnv, startLifecycle } from "./utils/lifecycle.js";
 import { enableStdoutGuard, log } from "./utils/logger.js";
 
 async function runServer(): Promise<void> {
@@ -30,8 +32,28 @@ async function runServer(): Promise<void> {
   });
 
   try {
-    const { server } = createServer();
-    await server.connect(new StdioServerTransport());
+    const { server, cache } = createServer();
+    const transport = new StdioServerTransport();
+    const lifecycle = startLifecycle({
+      stdin: process.stdin,
+      parentPid: process.ppid,
+      idleMs: idleMsFromEnv(),
+      onIdle: () => {
+        dropSessionMemory();
+        cache.clear();
+        log("INFO", "Idle: dropped the in-memory session and cache");
+      },
+      onExit: (reason) => {
+        log("INFO", `Exiting: ${reason}`);
+        process.exit(0);
+      },
+    });
+    await server.connect(transport);
+    const onMessage = transport.onmessage;
+    transport.onmessage = (message) => {
+      lifecycle.touch();
+      onMessage?.(message);
+    };
     log("INFO", "Gradescope MCP Server running on stdio");
   } catch (error) {
     log("ERROR", "Failed to start server:", error);

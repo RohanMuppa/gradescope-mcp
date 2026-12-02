@@ -150,9 +150,17 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     case "login":
       return loginCommand(rest, io);
     case "logout": {
-      const r = await logout({ fetch: io.fetch });
-      io.stdout.write(`${logoutMessage(r)}\n`);
-      return r.envStillSet ? 1 : 0;
+      try {
+        const r = await logout({ fetch: io.fetch });
+        io.stdout.write(`${logoutMessage(r)}\n`);
+        return r.envStillSet ? 1 : 0;
+      } catch (err) {
+        if (err instanceof GradescopeError && err.code === "AUTH_IN_PROGRESS") {
+          io.stderr.write(`Not signed out: a sign-in is in progress, so nothing was deleted. ${err.message}\n`);
+          return 2;
+        }
+        throw err;
+      }
     }
     case "status": {
       const s = await authStatus();

@@ -37,6 +37,14 @@ export function credentialsPath(env: NodeJS.ProcessEnv = process.env): string {
   return join(configDir(env), "credentials.json");
 }
 
+export function lockPath(env: NodeJS.ProcessEnv = process.env): string {
+  return join(configDir(env), ".auth.lock");
+}
+
+export function cooldownPath(env: NodeJS.ProcessEnv = process.env): string {
+  return join(configDir(env), "auth-cooldown.json");
+}
+
 export async function loadStoredAuth(): Promise<StoredAuth | null> {
   let raw: string;
   try {
