@@ -44,6 +44,7 @@ function routes(score = "8.5 / 10.0"): Record<string, Handler> {
     "GET /courses/10": studentCoursePage(rows(score)),
     "GET /courses/20": studentCoursePage([{ courseId: "20", assignmentId: "200", name: "Pset", submissionId: "2000", score: "1 / 1" }]),
     "GET /courses/900": staffAssignmentsPage([{ id: "21", title: "Staff HW" }]),
+    "GET /courses/900/assignments": staffAssignmentsPage([{ id: "21", title: "Staff HW" }]),
     "GET /courses/10/assignments/100/submissions/1000.json": json(JSON.parse(submissionJson({ assignment_submission: { id: 1000, score: score.split(" ")[0], export_allowed: true, status: "processed" }, paths: { graded_pdf_path: "/courses/10/assignments/100/submissions/1000.pdf" } }))),
     "GET /courses/10/assignments/102/submissions/1010.json": json(JSON.parse(submissionJson({ grades_visible: false, template_url: undefined, assignment: { id: 102, total_points: "10.0" } }))),
     "GET /courses/10/assignments/103/submissions/1020.json": json(JSON.parse(code)),

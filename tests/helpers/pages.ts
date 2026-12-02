@@ -100,7 +100,7 @@ export function staffAssignmentsPage(specs: StaffAssignmentSpec[], tz = "America
         ...specs.map((a) => ({
           className: "x",
           type: "assignment",
-          id: a.id,
+          id: `assignment_${a.id}`,
           title: a.title,
           url: `/courses/1/assignments/${a.id}`,
           total_points: a.points ?? "10.0",

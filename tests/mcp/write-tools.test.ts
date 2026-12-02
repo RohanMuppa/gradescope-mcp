@@ -38,6 +38,7 @@ describe("upload_submission", () => {
     "GET /account": account,
     "GET /courses/10": studentPage,
     "GET /courses/900": staffAssignmentsPage([{ id: "21", title: "x" }]),
+    "GET /courses/900/assignments": staffAssignmentsPage([{ id: "21", title: "x" }]),
     "POST /courses/10/assignments/100/submissions": location("/courses/10/assignments/100/submissions/555"),
   });
 
@@ -153,6 +154,7 @@ describe("update_assignment_dates", () => {
   const listing = staffAssignmentsPage([{ id: "21", title: "Staff HW", release: "2026-09-01T09:00", due: "2026-10-01T23:59", hard: "2026-10-03T23:59", timeLimit: 30 }]);
   const base = () => ({
     "GET /courses/900": listing,
+    "GET /courses/900/assignments": listing,
     "GET /courses/900/assignments/21/edit": editAssignmentPage(),
     "POST /courses/900/assignments/21": location("/courses/900/assignments/21"),
   });

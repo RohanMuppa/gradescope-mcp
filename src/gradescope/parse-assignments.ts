@@ -102,8 +102,8 @@ export function parseStaffAssignments(html: string): StaffAssignment[] {
   for (const raw of props.table_data as Array<Record<string, unknown>>) {
     if (raw.type !== "assignment") continue;
     const url = str(raw.url) ?? "";
-    const id = str(raw.id) ?? url.split("/").pop();
-    if (!id || !/^\d+$/.test(id)) continue;
+    const id = /\/assignments\/(\d+)/.exec(url)?.[1] ?? /(\d+)$/.exec(str(raw.id) ?? "")?.[1];
+    if (!id) continue;
     const window = (raw.submission_window ?? {}) as Record<string, unknown>;
     out.push({
       assignmentId: id,

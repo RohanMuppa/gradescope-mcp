@@ -15,7 +15,6 @@ import { TokenBucket } from "../utils/rate-limiter.js";
 import type { FetchLike } from "./auth.js";
 import { gradescopeFetch, isRoleDenied } from "./client.js";
 import {
-  hasStaffTable,
   hasStudentTable,
   parseStaffAssignments,
   parseStudentAssignments,
@@ -105,12 +104,15 @@ export async function listCourseAssignments(ctx: GsContext, courseId: string): P
   const key = `assignments:${courseId}`;
   const hit = ctx.cache.get(key) as CourseAssignments | undefined;
   if (hit) return { ...hit, cached: true };
-  let html = await getText(ctx, `/courses/${courseId}`, `course ${courseId}`);
-  let result: CourseAssignments;
-  if (hasStudentTable(html)) {
-    result = { role: "student", assignments: parseStudentAssignments(html) };
-  } else {
-    if (!hasStaffTable(html)) html = await getText(ctx, `/courses/${courseId}/assignments`, `the assignment list of course ${courseId}`);
+  // The staff course home shows only a recent subset, so staff always read the full /assignments list.
+  const knownStaff = (ctx.cache.get("courses") as Course[] | undefined)?.some((c) => c.courseId === courseId && c.role === "staff");
+  let result: CourseAssignments | undefined;
+  if (!knownStaff) {
+    const html = await getText(ctx, `/courses/${courseId}`, `course ${courseId}`);
+    if (hasStudentTable(html)) result = { role: "student", assignments: parseStudentAssignments(html) };
+  }
+  if (!result) {
+    const html = await getText(ctx, `/courses/${courseId}/assignments`, `the assignment list of course ${courseId}`);
     result = { role: "staff", assignments: parseStaffAssignments(html) };
   }
   ctx.cache.set(key, result, CACHE_TTLS.assignments);
