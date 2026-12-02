@@ -34,6 +34,57 @@ Either of these works. You only do it once.
 - **Ask your assistant.** Say: *"Sign me in to Gradescope."* It will ask for your email and password.
 - **Or use the terminal.** Run `npx gradescope-mcp login`. Your password is hidden as you type.
 
+## What it can do
+
+Ask in plain words, for example *"What's due this week?"*, *"Save everything from this term to my computer"* or *"What did I get on each homework in CS 101?"*.
+
+| Tool | What it does | Who |
+|---|---|---|
+| `list_courses` | Courses grouped by term, with role (student or staff) and active or older | everyone |
+| `list_assignments` | Assignments with ids, dates, status and score (staff: dates in the course timezone, points, time limit) | everyone |
+| `get_grades` | Scores across courses. Unreleased scores read "not released", never 0 | students |
+| `list_submissions` | Your submission (students) or every student's submission (staff) | both |
+| `get_assignment_submission` | One submission: file names, score per question, rubric, comments, autograder, graded copy available | both |
+| `download_course_content` | Saves assignment PDFs, your submissions, graded copies, score notes and autograder output to a folder | students |
+| `upload_submission` | Uploads files to an assignment (**write**) | students |
+| `get_course_members` | Roster with roles | staff |
+| `get_extensions`, `update_extension` | Read and change a student's extension (**write**) | staff |
+| `update_assignment_dates` | Change release, due and late-due dates (**write**) | staff |
+| `get_graders` | Graders of a question (**experimental**, see below) | staff |
+| `gradescope_login`, `gradescope_auth_status`, `gradescope_logout`, `clear_cache` | Sign in, check, sign out, drop cached data | everyone |
+
+Staff tools in a student course answer `NOT_AUTHORIZED`. That is a permission message, not a sign-in problem, and the server does not sign in again because of it.
+
+### Safe by default
+
+- The three **write** tools (`upload_submission`, `update_extension`, `update_assignment_dates`) do nothing unless `confirm` is `true`. Without it you get a preview of exactly what would change, and the assistant is told to show you that and ask first. `update_assignment_dates` keeps any date you leave out; it never blanks it.
+- An assignment row that only has a Submit button (not submitted yet) is never opened, because opening an unsubmitted timed quiz can start its clock.
+- Requests go out one at a time, about one per second, and back off when Gradescope says to slow down. Files from storage links are fetched without your Gradescope cookies, and every PDF is checked to really be a PDF.
+
+### Saving your courses
+
+`download_course_content` takes `courseIds`, `term` (for example `"Fall 2026"` or `"current"`) or `allCourses`. It saves to `~/Downloads/Gradescope/<Term>/<Course>/<Assignment>/` unless you choose another folder:
+
+```
+Assignment.pdf         the blank PDF, when your instructor shares it
+My submission.pdf      your upload (programming files go in "My submission/", not unzipped)
+Graded copy.pdf        with the grader's marks, once grades are released
+Score and rubric.md    score, points per question, rubric items, comments
+Autograder output.md   programming assignments
+```
+
+- `dryRun` shows the plan and creates nothing. A summary (`Gradescope download summary.md`) and a state file are written in the folder.
+- Running it again is safe. Files already saved are skipped, a file you edited or created is never overwritten (with `existing: "keep_both"` a changed graded copy is saved as `Graded copy (1).pdf`), and items waiting on grades are retried next time.
+- Courses where you are an instructor or TA are skipped unless you pass `includeStaffCourses: true`. For those only the assignment list is saved.
+- One failing item never stops the run. A lost sign-in, or the limits `maxFiles`, `maxMinutes` and `maxTotalMB`, end it cleanly and the next run continues.
+
+### Known limits
+
+- `get_graders` reads the question's submissions page by position, like the library it came from, and could not be confirmed against the live site. Check its output.
+- The three write tools, `upload_submission` and the extension and date writes, are tested against a fake Gradescope only. They were never run against the real site.
+- Image-only submissions are not saved yet. Online (typed) assignments have no PDF, so only the score note is saved for them.
+- Parts of this server are ported from [nyuoss/gradescope-api](https://github.com/nyuoss/gradescope-api) (MIT). See `NOTICE`.
+
 ## Use your school login (SSO)?
 
 If you normally click **Log in with your school**, you don't have a Gradescope password yet. Set one first:
