@@ -88,6 +88,15 @@ describe("loginToGradescope", () => {
     expect(err.code).toBe("INVALID_CREDENTIALS");
   });
 
+  it("treats a redirect without a signed_token cookie as a failure", async () => {
+    const fetchFn = (async (url: string, init?: RequestInit) =>
+      (init?.method ?? "GET") === "GET"
+        ? new Response(LOGIN_HTML, { status: 200 })
+        : new Response(null, { status: 302, headers: { location: "/account" } })) as unknown as typeof fetch;
+    const err = await loginToGradescope("a@b.c", "x", fetchFn).catch((e) => e);
+    expect(err.code).toBe("INVALID_CREDENTIALS");
+  });
+
   it("turns a network failure into a friendly NETWORK_ERROR", async () => {
     const fetchFn = (async () => {
       throw new TypeError("fetch failed");
