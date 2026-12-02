@@ -12,7 +12,8 @@ describe("TokenBucket", () => {
     await bucket.consume();
     await bucket.consume();
     await bucket.consume();
-    expect(bucket.availableTokens).toBeLessThanOrEqual(0);
+    // A few ms of refill can elapse under load; no whole token may be left.
+    expect(bucket.availableTokens).toBeLessThan(1);
   });
 
   it("refills tokens over time", async () => {
