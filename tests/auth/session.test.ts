@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect } from "vitest";
 import { loadStoredAuth, saveStoredAuth } from "../../src/auth/credentials.js";
-import { authStatus, dropSessionMemory, getSession, loginAndSave, logout, logoutMessage } from "../../src/auth/session.js";
+import { authStatus, dropSessionMemory, getSession, loginAndSave, refreshSession, logout, logoutMessage } from "../../src/auth/session.js";
 import { createMockGradescope, GOOD_EMAIL, GOOD_PASSWORD } from "../helpers/mock-gradescope.js";
 import { useTempConfigDir } from "../helpers/temp-config.js";
 
@@ -81,17 +81,18 @@ describe("getSession", () => {
     expect(err.message).toContain("gradescope_login");
   });
 
-  it("reuses a still-valid saved session without logging in again", async () => {
+  it("reuses the saved session with no network call", async () => {
     await saveStoredAuth({ email: GOOD_EMAIL, password: GOOD_PASSWORD, cookies: { signed_token: "old" } });
     const gs = createMockGradescope({ sessionValid: true });
     const session = await getSession({ fetch: gs.fetch });
     expect(session.cookieHeader).toBe("signed_token=old");
-    expect(gs.calls.every((c) => !c.url.endsWith("/login"))).toBe(true);
+    expect(gs.calls).toHaveLength(0);
   });
 
-  it("logs in again with the saved password when the session expired", async () => {
+  it("logs in again with the saved password when Gradescope rejected the session", async () => {
     await saveStoredAuth({ email: GOOD_EMAIL, password: GOOD_PASSWORD, cookies: { signed_token: "old" } });
-    const session = await getSession({ fetch: createMockGradescope().fetch });
+    const rejected = await getSession();
+    const session = await refreshSession(rejected, { fetch: createMockGradescope().fetch });
     expect(session.cookies.signed_token).toBe("tok123");
     expect((await loadStoredAuth())?.cookies.signed_token).toBe("tok123");
   });

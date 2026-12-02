@@ -36,15 +36,12 @@ export interface SignInOptions {
   lockWaitMs?: number;
 }
 
-/** How long a checked session is trusted before asking Gradescope again. */
-export const VALID_FOR_MS = 60_000;
 /** After a saved password is rejected, automatic sign-in pauses this long. */
 export const COOLDOWN_MS = 60_000;
 
 interface MemorySession {
   email: string;
   cookies: Record<string, string>;
-  validatedAt: number;
 }
 
 let memorySession: MemorySession | null = null;
@@ -226,15 +223,37 @@ function toSession(email: string, cookies: Record<string, string>): Session {
 }
 
 /**
- * Cookies for an authenticated Gradescope request. Reuses the saved session,
- * and logs in again with the saved password when it has expired.
- * Parallel calls in this process share one attempt, and processes take turns through
- * a lock, re-reading the saved file under it so they adopt cookies another process
- * just minted instead of logging in again.
- * Throws AUTH_REQUIRED (with sign-in instructions) when nothing is saved.
+ * Cookies for an authenticated Gradescope request: the saved ones, with no network call.
+ * The file is re-read every time, so cookies another process just minted are picked up.
+ * Logs in only when nothing is saved but a password is (for example env credentials).
+ * Use gradescopeFetch to send requests: it calls refreshSession when Gradescope rejects them.
+ * Throws AUTH_REQUIRED (with sign-in instructions) when nobody is signed in.
  */
-export function getSession(opts: SignInOptions = {}): Promise<Session> {
-  pending ??= resolveSession(opts).finally(() => {
+export async function getSession(opts: SignInOptions = {}): Promise<Session> {
+  const creds = await resolveCredentials();
+  observeAccount(creds?.email ?? null);
+  if (!creds) throw requireSignIn();
+  const cookies = await currentCookies(creds);
+  if (Object.keys(cookies).length > 0) return toSession(creds.email, cookies);
+  return refreshSession(toSession(creds.email, {}), opts);
+}
+
+async function currentCookies(creds: { email: string; source: CredentialSource }): Promise<Record<string, string>> {
+  if (creds.source === "env") {
+    return memorySession?.email === creds.email ? memorySession.cookies : {};
+  }
+  const stored = await loadStoredAuth();
+  return stored?.email === creds.email ? stored.cookies : {};
+}
+
+/**
+ * Replace a session Gradescope rejected. Parallel calls in this process share one attempt,
+ * and processes take turns through a lock. Under the lock the saved cookies are re-read:
+ * if they differ from the rejected ones, another process already logged in and they are
+ * adopted instead of logging in again.
+ */
+export function refreshSession(rejected: Session, opts: SignInOptions = {}): Promise<Session> {
+  pending ??= doRefresh(rejected, opts).finally(() => {
     pending = null;
   });
   return pending;
@@ -254,59 +273,38 @@ function requireSignIn(): GradescopeError {
   );
 }
 
-async function resolveSession(opts: SignInOptions): Promise<Session> {
+async function doRefresh(rejected: Session, opts: SignInOptions): Promise<Session> {
   const creds = await resolveCredentials();
   observeAccount(creds?.email ?? null);
   if (!creds) throw requireSignIn();
 
-  const stored = creds.source === "file" ? await loadStoredAuth() : null;
-  // Memory is only a cache of the saved file: other cookies in the file mean another process logged in.
-  if (
-    memorySession &&
-    (memorySession.email !== creds.email || (stored && !sameCookies(memorySession.cookies, stored.cookies)))
-  ) {
-    memorySession = null;
-  }
-  if (memorySession && Date.now() - memorySession.validatedAt < VALID_FOR_MS) {
-    return toSession(creds.email, memorySession.cookies);
-  }
-  const known = memorySession?.cookies ?? stored?.cookies ?? {};
-  if (await isSessionValid(known, opts.fetch)) {
-    memorySession = { email: creds.email, cookies: known, validatedAt: Date.now() };
-    return toSession(creds.email, known);
-  }
+  const login = async (email: string, password: string): Promise<Session> => {
+    const { cookies } = await loginToGradescope(email, password, opts.fetch);
+    memorySession = { email, cookies };
+    return toSession(email, cookies);
+  };
 
   if (creds.source === "env") {
-    const { cookies } = await loginToGradescope(creds.email, creds.password, opts.fetch);
-    memorySession = { email: creds.email, cookies, validatedAt: Date.now() };
-    return toSession(creds.email, cookies);
+    const now = await currentCookies(creds);
+    if (Object.keys(now).length > 0 && !sameCookies(now, rejected.cookies)) return toSession(creds.email, now);
+    return login(creds.email, creds.password);
   }
 
   return withLock(lockPath(), opts.lockWaitMs, async () => {
     const latest = await loadStoredAuth();
     observeAccount(latest?.email ?? null);
     if (!latest) throw requireSignIn();
-    const adopted = latest.email !== creds.email || !sameCookies(latest.cookies, known);
-    if (adopted && (await isSessionValid(latest.cookies, opts.fetch))) {
-      memorySession = {
-        email: latest.email,
-        cookies: latest.cookies,
-        validatedAt: Date.now(),
-      };
-      return toSession(latest.email, latest.cookies);
-    }
+    const adopted =
+      Object.keys(latest.cookies).length > 0 &&
+      (latest.email !== rejected.email || !sameCookies(latest.cookies, rejected.cookies));
+    if (adopted) return toSession(latest.email, latest.cookies);
 
     const retryAt = await readCooldown();
     if (retryAt > Date.now()) throw rejectedPassword(retryAt);
     try {
-      const { cookies } = await loginToGradescope(latest.email, latest.password, opts.fetch);
-      await saveStoredAuth({ email: latest.email, password: latest.password, cookies });
-      memorySession = {
-        email: latest.email,
-        cookies,
-        validatedAt: Date.now(),
-      };
-      return toSession(latest.email, cookies);
+      const session = await login(latest.email, latest.password);
+      await saveStoredAuth({ email: latest.email, password: latest.password, cookies: session.cookies });
+      return session;
     } catch (err) {
       if (err instanceof GradescopeError && err.code === "INVALID_CREDENTIALS") {
         const until = Date.now() + COOLDOWN_MS;

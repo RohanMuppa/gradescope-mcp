@@ -79,4 +79,4 @@ npm run test:run
 - Scripted sign-in: `echo "$PW" | gradescope-mcp login --email you@school.edu --password-stdin`.
 - `GRADESCOPE_EMAIL` and `GRADESCOPE_PASSWORD` override the saved file. Set them in your MCP client's `env` block.
 - `GRADESCOPE_MCP_CONFIG_DIR` moves the config directory (used by tests).
-- Later tools get a signed-in session from `getSession()` in `src/auth/session.ts`. It logs in again when the session has expired and throws `AUTH_REQUIRED` when nobody is signed in.
+- Later tools make requests with `gradescopeFetch(path)` in `src/gradescope/client.ts`. It sends the saved cookies with no check first, logs in again once if Gradescope redirects to the login page, and throws `AUTH_REQUIRED` when nobody is signed in.
