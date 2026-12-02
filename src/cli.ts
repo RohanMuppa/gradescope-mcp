@@ -8,8 +8,10 @@ import type { Readable } from "node:stream";
 import { authStatus, loginAndSave, logout, logoutMessage } from "./auth/session.js";
 import type { FetchLike } from "./gradescope/auth.js";
 import { GradescopeError } from "./utils/errors.js";
+import { formatDoctor, runDoctor } from "./doctor.js";
+import { formatSetup, runSetup, type SetupDeps } from "./setup.js";
 
-export const CLI_COMMANDS = ["login", "logout", "status", "help", "--help", "-h"];
+export const CLI_COMMANDS = ["login", "logout", "status", "setup", "doctor", "help", "--help", "-h"];
 
 export interface CliIO {
   stdin: Readable & { isTTY?: boolean; setRawMode?: (mode: boolean) => unknown };
@@ -18,13 +20,20 @@ export interface CliIO {
   fetch?: FetchLike;
   promptEmail?: () => Promise<string>;
   promptPassword?: () => Promise<string>;
+  setupDeps?: Partial<SetupDeps>;
+  nodeVersion?: string;
 }
 
 const USAGE = `Usage:
   gradescope-mcp                 Run the MCP server (what your AI app starts)
   gradescope-mcp login           Sign in to Gradescope (asks for email, then password)
+  gradescope-mcp login --email you@school.edu
+                                 Skip the email question, ask only for the password
   gradescope-mcp login --email you@school.edu --password-stdin
                                  Non-interactive: password is read from stdin
+  gradescope-mcp setup [--email you@school.edu] [--replace] [--json]
+                                 Add the server to Claude Desktop, Claude Code, Cursor and Codex
+  gradescope-mcp doctor [--json] Check Node, the saved sign-in and one real request
   gradescope-mcp status          Show who is signed in
   gradescope-mcp logout          Delete the saved login
 `;
@@ -144,11 +153,46 @@ async function loginCommand(args: string[], io: CliIO): Promise<number> {
   }
 }
 
+async function setupCommand(args: string[], io: CliIO): Promise<number> {
+  let json = false;
+  let replace = false;
+  let email: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "--json") json = true;
+    else if (a === "--replace") replace = true;
+    else if (a === "--email") email = args[++i];
+    else if (a.startsWith("--email=")) email = a.slice("--email=".length);
+    else {
+      io.stderr.write(`Unknown option: ${a}\n\n${USAGE}`);
+      return 2;
+    }
+  }
+  const result = await runSetup({ replace, email }, io.setupDeps);
+  io.stdout.write(json ? `${JSON.stringify(result, null, 2)}\n` : formatSetup(result));
+  return result.state === "no_app" ? 1 : 0;
+}
+
+async function doctorCommand(args: string[], io: CliIO): Promise<number> {
+  const unknown = args.find((a) => a !== "--json");
+  if (unknown) {
+    io.stderr.write(`Unknown option: ${unknown}\n\n${USAGE}`);
+    return 2;
+  }
+  const result = await runDoctor({ fetch: io.fetch, nodeVersion: io.nodeVersion });
+  io.stdout.write(args.includes("--json") ? `${JSON.stringify(result, null, 2)}\n` : formatDoctor(result));
+  return result.allOk ? 0 : 1;
+}
+
 export async function runCli(argv: string[], io: CliIO): Promise<number> {
   const [command, ...rest] = argv;
   switch (command) {
     case "login":
       return loginCommand(rest, io);
+    case "setup":
+      return setupCommand(rest, io);
+    case "doctor":
+      return doctorCommand(rest, io);
     case "logout": {
       try {
         const r = await logout({ fetch: io.fetch });
