@@ -6,6 +6,7 @@
 export type GradescopeErrorCode =
   | "AUTH_EXPIRED"
   | "AUTH_REQUIRED"
+  | "INVALID_CREDENTIALS"
   | "RATE_LIMITED"
   | "PARSE_FAILED"
   | "NETWORK_ERROR"
