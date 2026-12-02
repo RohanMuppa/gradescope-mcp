@@ -1,9 +1,10 @@
 import { mkdir, mkdtemp, readdir, readFile, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { deleteStoredAuth } from "../../src/auth/credentials.js";
 import { noLimit, type GsContext } from "../../src/gradescope/api.js";
+import { resolveRoot } from "../../src/download/files.js";
 import { runDownload, type DownloadOptions } from "../../src/download/runner.js";
 import { TTLCache } from "../../src/utils/cache.js";
 import { createFakeSite, json, signInFake, type Handler } from "../helpers/fake-site.js";
@@ -134,7 +135,7 @@ describe("a full run", () => {
     for (const c of site.calls.filter((c) => c.host !== "www.gradescope.com")) {
       expect(c.headers.get("cookie")).toBeNull();
     }
-    expect((await stat(join(root, ".gradescope-sync.json"))).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect((await stat(join(root, ".gradescope-sync.json"))).mode & 0o777).toBe(0o600);
     expect(await readFile(join(root, "Fall 2026/CS 101 - Intro/HW 1/Graded copy.pdf"))).toEqual(Buffer.from(PDF_BYTES));
     const md = await readFile(join(root, "Fall 2026/CS 101 - Intro/HW 1/Score and rubric.md"), "utf8");
     expect(md).toContain("Score: 8.5 / 10");
@@ -326,10 +327,26 @@ describe("caps and selection", () => {
 describe("destination safety", () => {
   it("refuses the home folder, hidden folders, system folders and relative paths", async () => {
     const site = createFakeSite(routes());
-    for (const bad of [home, join(home, ".ssh"), join(home, ".config", "x"), "/etc/gs", "/", "relative/path"]) {
+    const systemFolder = process.platform === "win32" ? "C:\\Windows\\gs" : "/etc/gs";
+    const driveRoot = process.platform === "win32" ? "C:\\" : "/";
+    for (const bad of [home, join(home, ".ssh"), join(home, ".config", "x"), systemFolder, driveRoot, "relative/path"]) {
       await expect(run(site, { downloadPath: bad, dryRun: true })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
     }
     expect(site.calls).toHaveLength(0);
+  });
+
+  it("applies the same rules to Windows paths on every OS", () => {
+    const winHome = "C:\\Users\\Rohan";
+    const bad = [
+      winHome, "c:\\users\\rohan\\", "C:\\", "D:/", `${winHome}\\.ssh`, `${winHome}\\.config\\x`,
+      "C:\\Windows", "c:\\WINDOWS\\System32", "C:\\Program Files\\x", "C:\\Program Files (x86)\\x", "C:\\ProgramData\\x",
+      "\\\\server\\share", "\\\\?\\C:\\Windows", "\\etc\\gs", "/etc/gs", "relative\\path", "..\\x",
+    ];
+    for (const b of bad) expect(() => resolveRoot(b, winHome, win32), b).toThrowError(/absolute folder path|Will not save/);
+    for (const ok of [`${winHome}\\Downloads\\Gradescope`, "D:\\Gradescope", "\\\\server\\share\\gs", "C:\\Users\\Other\\Gradescope"]) {
+      expect(resolveRoot(ok, winHome, win32), ok).toBe(win32.resolve(ok));
+    }
+    expect(resolveRoot(undefined, winHome, win32)).toBe(`${winHome}\\Downloads\\Gradescope`);
   });
 
   it("weird remote names stay inside the folder", async () => {

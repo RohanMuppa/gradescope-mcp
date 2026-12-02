@@ -6,29 +6,45 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import nodePath, { dirname, join, posix, win32 } from "node:path";
 import { gsRequest, sharedLimiter, type GsContext } from "../gradescope/api.js";
 import { GradescopeError, NetworkError } from "../utils/errors.js";
 
-const REFUSED_PREFIXES = ["/etc", "/usr", "/bin", "/sbin", "/System", "/Library", "/dev", "/proc", "/sys", "/boot", "/root"];
+const POSIX_SYSTEM_FOLDERS = ["/etc", "/usr", "/bin", "/sbin", "/System", "/Library", "/dev", "/proc", "/sys", "/boot", "/root"];
+const WINDOWS_SYSTEM_FOLDERS = ["Windows", "Program Files", "Program Files (x86)", "ProgramData", "System Volume Information", "$Recycle.Bin"];
 
-export function defaultRoot(home = homedir()): string {
-  return join(home, "Downloads", "Gradescope");
+/** The `node:path` API for one platform. Tests pass `win32` to check Windows rules on any OS. */
+export type PathApi = typeof posix;
+
+export function defaultRoot(home = homedir(), p: PathApi = nodePath): string {
+  return p.join(home, "Downloads", "Gradescope");
 }
 
 /** Validates the destination. Refuses the home folder itself, hidden folders and system folders. */
-export function resolveRoot(downloadPath: string | undefined, home = homedir()): string {
-  const root = resolve(downloadPath ?? defaultRoot(home));
-  if (downloadPath !== undefined && !isAbsolute(downloadPath)) {
-    throw new GradescopeError("VALIDATION_ERROR", "downloadPath must be an absolute folder path.");
-  }
+export function resolveRoot(downloadPath: string | undefined, home = homedir(), p: PathApi = nodePath): string {
+  const windows = p === win32;
+  const fold = (x: string) => (windows ? x.toLowerCase() : x);
+  const root = p.resolve(downloadPath ?? defaultRoot(home, p));
   const refuse = (why: string) =>
     new GradescopeError("VALIDATION_ERROR", `Will not save into ${root}: ${why}. Pick a normal folder such as ~/Downloads/Gradescope.`);
-  if (root === resolve(home) || root === sep) throw refuse("that is your home folder or the drive root");
-  const rel = relative(resolve(home), root);
-  if (!rel.startsWith("..") && rel.split(sep).some((p) => p.startsWith("."))) throw refuse("it is inside a hidden folder");
-  if (REFUSED_PREFIXES.some((p) => root === p || root.startsWith(p + sep))) {
-    if (!root.startsWith(resolve(home) + sep)) throw refuse("it is a system folder");
+  if (downloadPath !== undefined) {
+    if (!p.isAbsolute(downloadPath)) {
+      throw new GradescopeError("VALIDATION_ERROR", "downloadPath must be an absolute folder path.");
+    }
+    if (windows && /^[\\/]{2}[.?][\\/]/.test(downloadPath)) throw refuse("it is a device path");
+    if (windows && !/^([a-zA-Z]:[\\/]|[\\/]{2}[^\\/])/.test(downloadPath)) throw refuse("it has no drive letter");
+  }
+  const homeDir = p.resolve(home);
+  const driveRoot = p.parse(root).root;
+  if (fold(root) === fold(homeDir) || fold(root) === fold(driveRoot)) throw refuse("that is your home folder or the drive root");
+  const inHome = fold(root).startsWith(fold(homeDir) + p.sep);
+  if (inHome && p.relative(homeDir, root).split(p.sep).some((part) => part.startsWith("."))) throw refuse("it is inside a hidden folder");
+  if (!inHome) {
+    const parts = p.relative(driveRoot, root).split(p.sep).filter(Boolean);
+    const systemFolders = windows ? WINDOWS_SYSTEM_FOLDERS.map((f) => f.toLowerCase()) : POSIX_SYSTEM_FOLDERS;
+    const top = windows ? parts[0]?.toLowerCase() : `/${parts[0] ?? ""}`;
+    if (top !== undefined && systemFolders.includes(top)) throw refuse("it is a system folder");
+    if (windows && driveRoot.startsWith("\\\\") && parts.length === 0) throw refuse("that is a network share root");
   }
   return root;
 }
