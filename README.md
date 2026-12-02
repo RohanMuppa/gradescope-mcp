@@ -25,8 +25,6 @@ Lets your AI assistant (Claude and others) read your Gradescope courses, assignm
 claude mcp add gradescope -- npx -y gradescope-mcp
 ```
 
-> This package isn't on npm yet. Until it is, build it (see below) and use `node /path/to/build/index.js` in place of `npx -y gradescope-mcp`.
-
 ### 2. Sign in
 
 Either of these works. You only do it once.

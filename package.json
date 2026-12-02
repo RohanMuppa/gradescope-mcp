@@ -2,7 +2,7 @@
   "name": "gradescope-mcp",
   "version": "1.0.0",
   "type": "module",
-  "description": "MCP server for Gradescope data access and grade analysis",
+  "description": "MCP server that lets AI apps read your Gradescope courses, assignments and grades, and download your graded work",
   "main": "build/index.js",
   "bin": {
     "gradescope-mcp": "build/index.js"
@@ -12,18 +12,22 @@
     "start": "node build/index.js",
     "dev": "tsc --watch",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "prepublishOnly": "npm run build && npm run test:run"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "keywords": [
     "mcp",
+    "model-context-protocol",
     "gradescope",
+    "claude",
     "education",
-    "grades"
+    "grades",
+    "students"
   ],
-  "author": "",
+  "author": "Rohan Muppa",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0",
@@ -35,5 +39,19 @@
     "@types/node": "^22.0.0",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
+  },
+  "files": [
+    "build",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RohanMuppa/gradescope-mcp.git"
+  },
+  "homepage": "https://github.com/RohanMuppa/gradescope-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/RohanMuppa/gradescope-mcp/issues"
   }
 }
