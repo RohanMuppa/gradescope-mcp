@@ -5,6 +5,7 @@
 import {
   isSessionValid,
   loginToGradescope,
+  logoutFromGradescope,
   type FetchLike,
 } from "../gradescope/auth.js";
 import { GradescopeError } from "../utils/errors.js";
@@ -42,10 +43,46 @@ export async function loginAndSave(
   return { email: trimmed, storedAt: credentialsPath() };
 }
 
-export async function logout(): Promise<{ removed: boolean; storedAt: string }> {
+export interface LogoutResult {
+  /** A saved login file existed and was deleted. */
+  removed: boolean;
+  /** Gradescope answered the logout request for the old session. */
+  serverSignedOut: boolean;
+  /** GRADESCOPE_EMAIL / GRADESCOPE_PASSWORD are set, so the user is still signed in. */
+  envStillSet: boolean;
+  storedAt: string;
+}
+
+/**
+ * Sign out: end the session on gradescope.com (best effort), then delete the saved
+ * login from this computer. Safe to run twice. Other server processes notice on their
+ * next request, because getSession reads the file every time.
+ */
+export async function logout(opts: SignInOptions = {}): Promise<LogoutResult> {
+  const stored = await loadStoredAuth();
+  const cookies = { ...(stored?.cookies ?? {}), ...(memorySession?.cookies ?? {}) };
   memorySession = null;
+  const serverSignedOut = await logoutFromGradescope(cookies, opts.fetch);
   const removed = await deleteStoredAuth();
-  return { removed, storedAt: credentialsPath() };
+  return {
+    removed,
+    serverSignedOut,
+    envStillSet: envCredentials() !== null,
+    storedAt: credentialsPath(),
+  };
+}
+
+/** Plain-English summary of a sign-out, shared by the MCP tool and the CLI. */
+export function logoutMessage(r: LogoutResult): string {
+  if (r.envStillSet) {
+    return (
+      (r.removed ? "Deleted the saved Gradescope login from this computer, but " : "") +
+      "you are still signed in through the GRADESCOPE_EMAIL and GRADESCOPE_PASSWORD settings " +
+      "in your AI app's config. Remove those two settings and restart the app to fully sign out."
+    );
+  }
+  if (!r.removed) return "You weren't signed in to Gradescope, so there was nothing to delete.";
+  return "Signed out of Gradescope. Your saved email and password were deleted from this computer.";
 }
 
 export interface AuthStatus {

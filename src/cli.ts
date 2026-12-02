@@ -5,7 +5,7 @@
 
 import { createInterface } from "node:readline/promises";
 import type { Readable } from "node:stream";
-import { authStatus, loginAndSave, logout } from "./auth/session.js";
+import { authStatus, loginAndSave, logout, logoutMessage } from "./auth/session.js";
 import type { FetchLike } from "./gradescope/auth.js";
 import { GradescopeError } from "./utils/errors.js";
 
@@ -150,13 +150,9 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     case "login":
       return loginCommand(rest, io);
     case "logout": {
-      const r = await logout();
-      io.stdout.write(
-        r.removed
-          ? "Signed out. Your saved Gradescope login was deleted.\n"
-          : "You weren't signed in. Nothing to delete.\n"
-      );
-      return 0;
+      const r = await logout({ fetch: io.fetch });
+      io.stdout.write(`${logoutMessage(r)}\n`);
+      return r.envStillSet ? 1 : 0;
     }
     case "status": {
       const s = await authStatus();

@@ -31,7 +31,7 @@ export function createServer(
 
   // Register tools
   registerClearCacheTool(server, cache);
-  registerAuthTools(server, opts);
+  registerAuthTools(server, { ...opts, cache });
 
   return { server, cache };
 }

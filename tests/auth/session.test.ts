@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { loadStoredAuth, saveStoredAuth } from "../../src/auth/credentials.js";
-import { authStatus, getSession, loginAndSave, logout } from "../../src/auth/session.js";
+import { authStatus, getSession, loginAndSave, logout, logoutMessage } from "../../src/auth/session.js";
 import { createMockGradescope, GOOD_EMAIL, GOOD_PASSWORD } from "../helpers/mock-gradescope.js";
 import { useTempConfigDir } from "../helpers/temp-config.js";
 
@@ -30,6 +30,46 @@ describe("authStatus and logout", () => {
     expect(JSON.stringify(status)).not.toContain(GOOD_PASSWORD);
     expect((await logout()).removed).toBe(true);
     expect((await authStatus()).signedIn).toBe(false);
+  });
+});
+
+describe("logout", () => {
+  it("ends the session on gradescope.com with the saved cookies, then deletes the file", async () => {
+    const gs = createMockGradescope();
+    await loginAndSave(GOOD_EMAIL, GOOD_PASSWORD, { fetch: gs.fetch });
+    const r = await logout({ fetch: gs.fetch });
+    const call = gs.calls.find((c) => c.url.endsWith("/logout"));
+    expect(new Headers(call?.init?.headers).get("cookie")).toContain("signed_token=tok123");
+    expect(r).toMatchObject({ removed: true, serverSignedOut: true, envStillSet: false });
+    expect(await loadStoredAuth()).toBeNull();
+    expect(logoutMessage(r)).toMatch(/^Signed out/);
+  });
+
+  it("still deletes the saved login when Gradescope can't be reached", async () => {
+    await saveStoredAuth({ email: GOOD_EMAIL, password: GOOD_PASSWORD, cookies: { signed_token: "t" } });
+    const offline = (async () => {
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    const r = await logout({ fetch: offline });
+    expect(r).toMatchObject({ removed: true, serverSignedOut: false });
+    expect(await loadStoredAuth()).toBeNull();
+  });
+
+  it("is safe to run when nobody is signed in, and makes no network call", async () => {
+    const gs = createMockGradescope();
+    const r = await logout({ fetch: gs.fetch });
+    expect(r.removed).toBe(false);
+    expect(gs.calls).toHaveLength(0);
+    expect(logoutMessage(r)).toMatch(/weren't signed in/);
+  });
+
+  it("says the user is still signed in when env vars provide the login", async () => {
+    process.env.GRADESCOPE_EMAIL = GOOD_EMAIL;
+    process.env.GRADESCOPE_PASSWORD = GOOD_PASSWORD;
+    const r = await logout({ fetch: createMockGradescope().fetch });
+    expect(r.envStillSet).toBe(true);
+    expect(logoutMessage(r)).toContain("still signed in");
+    expect(logoutMessage(r)).not.toContain(GOOD_PASSWORD);
   });
 });
 

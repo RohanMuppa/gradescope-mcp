@@ -5,7 +5,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { authStatus, loginAndSave, logout } from "../../auth/session.js";
+import { authStatus, loginAndSave, logout, logoutMessage } from "../../auth/session.js";
 import type { FetchLike } from "../../gradescope/auth.js";
 import { GradescopeError } from "../../utils/errors.js";
 import { errorResponse, toolResponse } from "../tool-helpers.js";
@@ -19,7 +19,7 @@ export const SERVER_INSTRUCTIONS =
 
 export function registerAuthTools(
   server: McpServer,
-  opts: { fetch?: FetchLike } = {}
+  opts: { fetch?: FetchLike; cache?: { clear: () => void } } = {}
 ): void {
   server.registerTool(
     "gradescope_login",
@@ -77,17 +77,21 @@ export function registerAuthTools(
     {
       title: "Sign out of Gradescope",
       description:
-        "Sign out: delete the saved Gradescope email, password and session from this computer. " +
-        "Use when the user asks to sign out, switch accounts, or remove their saved login.",
+        "Sign the user out of Gradescope: ends the session on gradescope.com and deletes the saved email, " +
+        "password and session from this computer, and clears cached Gradescope data. " +
+        "Call it ONLY when the user asks to sign out, switch accounts, or remove their saved login. " +
+        "Never call it on your own to recover from an error. Safe to call twice. " +
+        "Relay the returned message as-is; to switch accounts, run the sign-in flow afterwards.",
       inputSchema: z.object({}),
+      annotations: { destructiveHint: true, idempotentHint: true, readOnlyHint: false },
     },
     async () => {
-      const result = await logout();
+      const result = await logout({ fetch: opts.fetch });
+      opts.cache?.clear();
       return toolResponse({
-        message: result.removed
-          ? "Signed out. Your saved Gradescope login was deleted from this computer."
-          : "You weren't signed in, so there was nothing to delete.",
+        message: logoutMessage(result),
         removed: result.removed,
+        stillSignedIn: result.envStillSet,
       });
     }
   );

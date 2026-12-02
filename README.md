@@ -53,7 +53,7 @@ Your email and password are saved in a private file on your computer only, reada
 
 They are sent to gradescope.com and nowhere else.
 
-To sign out, say *"Sign me out of Gradescope"* or run `npx gradescope-mcp logout`. That deletes the file. To check who is signed in, run `npx gradescope-mcp status`.
+To sign out, say *"Sign me out of Gradescope"* or run `npx gradescope-mcp logout`. That signs you out on gradescope.com and deletes the saved file. If you set `GRADESCOPE_EMAIL`/`GRADESCOPE_PASSWORD` in your app config, remove those too. To check who is signed in, run `npx gradescope-mcp status`.
 
 ## Troubleshooting
 

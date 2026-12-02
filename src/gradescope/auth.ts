@@ -191,6 +191,29 @@ export async function loginToGradescope(
 }
 
 /** True if the saved cookies still reach a signed-in page. */
+/**
+ * Best effort: end the session on gradescope.com too, so the saved cookies stop working
+ * even if a copy survives. Never throws; returns whether Gradescope answered.
+ */
+export async function logoutFromGradescope(
+  cookies: Record<string, string>,
+  doFetch: FetchLike = fetch
+): Promise<boolean> {
+  const jar = new CookieJar(cookies);
+  if (jar.size === 0) return false;
+  try {
+    const res = await doFetch(`${BASE_URL}/logout`, {
+      method: "GET",
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html", Cookie: jar.header() },
+      redirect: "manual",
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.status < 500;
+  } catch {
+    return false;
+  }
+}
+
 export async function isSessionValid(
   cookies: Record<string, string>,
   doFetch: FetchLike = fetch

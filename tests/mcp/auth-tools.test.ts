@@ -10,7 +10,7 @@ useTempConfigDir();
 
 async function connect() {
   const gs = createMockGradescope();
-  const { server } = createServer({ fetch: gs.fetch });
+  const { server, cache } = createServer({ fetch: gs.fetch });
   const [ct, st] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "t", version: "1" }, { capabilities: {} });
   await Promise.all([client.connect(ct), server.connect(st)]);
@@ -19,7 +19,7 @@ async function connect() {
     const text = (res.content as Array<{ text: string }>)[0].text;
     return { isError: res.isError === true, text, json: JSON.parse(text) };
   };
-  return { client, server, call };
+  return { client, server, cache, call };
 }
 
 describe("auth tools", () => {
@@ -55,6 +55,16 @@ describe("auth tools", () => {
     expect(out.json.removed).toBe(true);
     expect(await loadStoredAuth()).toBeNull();
     expect((await call("gradescope_logout")).json.removed).toBe(false);
+  });
+
+  it("logout clears cached Gradescope data and is marked destructive", async () => {
+    const { client, cache, call } = await connect();
+    cache.set("courses", { stale: true }, 60_000);
+    await call("gradescope_logout");
+    expect(cache.get("courses")).toBeUndefined();
+    const tool = (await client.listTools()).tools.find((t) => t.name === "gradescope_logout")!;
+    expect(tool.annotations?.destructiveHint).toBe(true);
+    expect(tool.description).toMatch(/only when the user asks/i);
   });
 
   it("returns a plain-English error and saves nothing on a wrong password", async () => {
