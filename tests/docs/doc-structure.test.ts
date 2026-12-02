@@ -22,7 +22,7 @@ const WORD_LIMITS: Record<string, number> = {
  * Pages another change adds. Links and paths to these are not checked until they exist.
  * Remove an entry once its page is on main.
  */
-const PENDING = ["docs/internals/releasing.md", ".github/workflows"];
+const PENDING: string[] = [];
 
 const LINE_LIMIT = 500;
 const LINE_LIMITED = (file: string) =>
