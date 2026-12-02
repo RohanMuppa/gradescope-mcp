@@ -178,7 +178,9 @@ export async function loginToGradescope(
   if (res.status >= 300 && res.status < 400) {
     const location = res.headers.get("location") ?? "";
     const path = location.startsWith("http") ? new URL(location).pathname : location;
-    if (!path.startsWith("/login")) return { cookies: jar.toRecord() };
+    const cookies = jar.toRecord();
+    // Gradescope sets signed_token only for an authenticated session.
+    if (!path.startsWith("/login") && cookies.signed_token) return { cookies };
   }
   throw new GradescopeError(
     "INVALID_CREDENTIALS",
