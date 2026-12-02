@@ -8,8 +8,24 @@ import { getSession, refreshSession, type SignInOptions } from "../auth/session.
 import { NetworkError, RateLimitedError } from "../utils/errors.js";
 import { BASE_URL, USER_AGENT } from "./auth.js";
 
-function needsLogin(res: Response): boolean {
-  if (res.status === 401) return true;
+/**
+ * A signed-in student calling a staff-only route gets 401 with JSON {"warning":"You are not
+ * authorized to access this page."}. That is a role problem, not an expired session, so it must
+ * not trigger a re-login.
+ */
+export async function isRoleDenied(res: Response): Promise<boolean> {
+  if (res.status !== 401) return false;
+  try {
+    const body = JSON.parse(await res.clone().text()) as unknown;
+    if (typeof body !== "object" || body === null) return false;
+    return Object.values(body).some((v) => typeof v === "string" && /not authorized/i.test(v));
+  } catch {
+    return false;
+  }
+}
+
+async function needsLogin(res: Response): Promise<boolean> {
+  if (res.status === 401) return !(await isRoleDenied(res));
   if (res.status >= 300 && res.status < 400) {
     const location = res.headers.get("location") ?? "";
     const path = location.startsWith("http") ? new URL(location).pathname : location;
@@ -51,7 +67,7 @@ export async function gradescopeFetch(
   const doFetch = opts.fetch ?? fetch;
   const session = await getSession(opts);
   let res = await attempt(path, session.cookieHeader, init, doFetch);
-  if (needsLogin(res)) {
+  if (await needsLogin(res)) {
     const fresh = await refreshSession(session, opts);
     res = await attempt(path, fresh.cookieHeader, init, doFetch);
   }

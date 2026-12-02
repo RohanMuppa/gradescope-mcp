@@ -13,6 +13,7 @@ export type GradescopeErrorCode =
   | "NETWORK_ERROR"
   | "NOT_FOUND"
   | "FORBIDDEN"
+  | "NOT_AUTHORIZED"
   | "VALIDATION_ERROR"
   | "UNKNOWN_ERROR";
 
@@ -120,5 +121,21 @@ export class AuthExpiredError extends GradescopeError {
       "Run the login tool to re-authenticate"
     );
     this.name = "AuthExpiredError";
+  }
+}
+
+/**
+ * Error thrown when the signed-in account's role cannot use a route (for example a student
+ * calling a staff-only page). Distinct from AUTH_REQUIRED: signing in again will not help.
+ */
+export class NotAuthorizedError extends GradescopeError {
+  constructor(what = "this page") {
+    super(
+      "NOT_AUTHORIZED",
+      `Gradescope says your account is not allowed to use ${what}. This usually means it is a staff-only feature and you are a student in that course.`,
+      undefined,
+      "Do not sign in again. Use a course where you are an instructor or TA, or use a student tool instead."
+    );
+    this.name = "NotAuthorizedError";
   }
 }
