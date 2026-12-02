@@ -6,6 +6,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerClearCacheTool } from "./tools/clear-cache.js";
 import { registerAssignmentDateTools } from "./tools/assignment-dates.js";
 import { registerCourseTools } from "./tools/courses.js";
+import { registerDownloadTool } from "./tools/download.js";
 import { registerExtensionTools } from "./tools/extensions.js";
 import { registerMemberTools } from "./tools/members.js";
 import { registerSubmissionTools } from "./tools/submissions.js";
@@ -44,6 +45,7 @@ export function createServer(
   registerMemberTools(server, ctx);
   registerExtensionTools(server, ctx);
   registerAssignmentDateTools(server, ctx);
+  registerDownloadTool(server, ctx);
   registerClearCacheTool(server, cache);
 
   return { server, cache };
