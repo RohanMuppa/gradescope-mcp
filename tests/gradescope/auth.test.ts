@@ -120,9 +120,11 @@ describe("loginToGradescope", () => {
 });
 
 describe("isSessionValid", () => {
-  it("is true on 200 and false on a redirect to /login or empty cookies", async () => {
-    expect(await isSessionValid({ a: "1" }, createMockGradescope({ sessionValid: true }).fetch)).toBe(true);
-    expect(await isSessionValid({ a: "1" }, createMockGradescope().fetch)).toBe(false);
-    expect(await isSessionValid({}, createMockGradescope({ sessionValid: true }).fetch)).toBe(false);
+  it("is true only for a live signed_token, false for 401, other cookies alone, or no cookies", async () => {
+    const live = () => createMockGradescope({ liveTokens: ["t"] }).fetch;
+    expect(await isSessionValid({ signed_token: "t" }, live())).toBe(true);
+    expect(await isSessionValid({ signed_token: "stale" }, live())).toBe(false);
+    expect(await isSessionValid({ _gradescope_session: "s", remember_me: "r" }, live())).toBe(false);
+    expect(await isSessionValid({}, live())).toBe(false);
   });
 });

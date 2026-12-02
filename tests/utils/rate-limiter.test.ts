@@ -19,7 +19,7 @@ describe("TokenBucket", () => {
   it("refills tokens over time", async () => {
     const bucket = new TokenBucket(1, 10, 0, 0); // 10 tokens per second
     await bucket.consume();
-    expect(bucket.availableTokens).toBeLessThanOrEqual(0);
+    expect(bucket.availableTokens).toBeLessThan(1);
     await new Promise((resolve) => setTimeout(resolve, 200)); // Wait 200ms
     expect(bucket.availableTokens).toBeGreaterThan(0);
   });

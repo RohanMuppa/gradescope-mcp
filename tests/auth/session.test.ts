@@ -83,7 +83,7 @@ describe("getSession", () => {
 
   it("reuses the saved session with no network call", async () => {
     await saveStoredAuth({ email: GOOD_EMAIL, password: GOOD_PASSWORD, cookies: { signed_token: "old" } });
-    const gs = createMockGradescope({ sessionValid: true });
+    const gs = createMockGradescope({ liveTokens: ["old"] });
     const session = await getSession({ fetch: gs.fetch });
     expect(session.cookieHeader).toBe("signed_token=old");
     expect(gs.calls).toHaveLength(0);

@@ -21,25 +21,15 @@ beforeEach(async () => {
 
 /** Gradescope where only the listed signed_token values are live sessions. */
 function gradescope(liveTokens: string[]) {
-  const base = createMockGradescope();
-  let logins = 0;
-  let checks = 0;
+  const base = createMockGradescope({ liveTokens });
   const urls: string[] = [];
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = String(input);
-    urls.push(url);
-    if (url.endsWith("/account") || url.endsWith("/courses")) {
-      checks++;
-      const cookie = new Headers(init?.headers).get("cookie") ?? "";
-      const live = liveTokens.some((t) => cookie.includes(`signed_token=${t}`));
-      return live
-        ? new Response("ok", { status: 200 })
-        : new Response(null, { status: 302, headers: { location: "/login" } });
-    }
-    if (url.endsWith("/login") && init?.method === "POST") logins++;
+    urls.push(String(input));
     return base.fetch(input, init);
   }) as unknown as typeof globalThis.fetch;
-  return { fetch, urls, logins: () => logins, checks: () => checks, live: liveTokens };
+  const logins = () =>
+    base.calls.filter((c) => c.url.endsWith("/login") && c.init?.method === "POST").length;
+  return { fetch, urls, logins, live: base.live };
 }
 
 const request = (gs: { fetch: typeof globalThis.fetch }) =>
