@@ -4,3 +4,6 @@ build/
 .env
 *.tsbuildinfo
 coverage/
+TODO.md
+.claude/
+.DS_Store
