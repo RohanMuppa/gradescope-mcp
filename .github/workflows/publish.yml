@@ -1,0 +1,80 @@
+name: Publish to npm
+
+on:
+  push:
+    branches: [main]
+
+# Publishing is serialized: two merges in a row must not publish at the same
+# time, or the older version can finish last and take npm's `latest`.
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+      version: ${{ steps.publish.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # No registry-url on purpose: it writes an .npmrc that reads
+      # NODE_AUTH_TOKEN, and an empty token there can stop npm from falling back
+      # to the OIDC trusted-publisher exchange. npm defaults to registry.npmjs.org.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - name: Ensure npm >= 11.5.1
+        run: |
+          if ! node -e 'const [a,b,c]=process.argv[1].split(".").map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm -v)"; then
+            npm install -g npm@^11.5.1
+          fi
+          npm -v
+
+      - run: npm ci --ignore-scripts
+
+      - run: npm run build
+
+      # Publishes only when package.json's version is newer than npm's `latest`.
+      # `published` is true only once npm serves the tarball. No NPM_TOKEN: npm
+      # exchanges this job's OIDC identity for a short-lived publish credential.
+      - name: Publish if version changed
+        id: publish
+        run: bash .github/scripts/npm-release.sh
+
+  # Tags the commit npm just published and creates its GitHub release. Runs only
+  # once the version is on npm, from that run's commit, and never blocks it. A
+  # release that already exists (a re-run) is left alone.
+  github-release:
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    continue-on-error: true
+    steps:
+      - name: Create the GitHub release for the published version
+        run: |
+          TAG="v${{ needs.publish.outputs.version }}"
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease" ;; esac
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes $PRE
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
