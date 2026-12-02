@@ -178,6 +178,16 @@ describe("a full run", () => {
     await run(second);
     expect(second.calls.map((c) => c.path)).toEqual(["/account", "/courses/10"]);
   });
+
+  it("a re-run reports the same not-available items, not them as already saved", async () => {
+    const r = routes();
+    r["GET /courses/10"] = studentCoursePage(rows("8.5 / 10.0").filter((x) => x.assignmentId !== "102"));
+    const first = await run(createFakeSite(r));
+    const second = await run(createFakeSite(r));
+    expect(first.counts.not_available).toBeGreaterThan(0);
+    expect(second.counts.not_available).toBe(first.counts.not_available);
+    expect(second.counts.skipped).toBe(first.counts.downloaded);
+  });
 });
 
 describe("never overwrites the user's work", () => {

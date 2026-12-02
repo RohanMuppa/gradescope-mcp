@@ -271,7 +271,11 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
       };
 
       if (state.fingerprint === fp && Object.keys(state.pending).length === 0 && (await fastPathOk(state, opts.include, root, now()))) {
-        for (const k of opts.include) record(k, "skipped", "already saved");
+        for (const k of opts.include) {
+          const un = state.unavailable[k];
+          if (un) record(k, "not_available", `not available (${un.reason})`);
+          else record(k, "skipped", "already saved");
+        }
         return;
       }
 
