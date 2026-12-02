@@ -3,6 +3,7 @@
  */
 
 import { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
 import { GradescopeError } from "../utils/errors.js";
 
 /**
@@ -54,4 +55,28 @@ export function errorResponse(error: GradescopeError): CallToolResult {
     ],
     isError: true,
   };
+}
+
+/** Booleans that arrive as the strings "true" or "false" from some clients. */
+export const looseBoolean = () =>
+  z.preprocess((v) => (v === "true" ? true : v === "false" ? false : v), z.boolean());
+
+/** Run a tool body; typed Gradescope errors become isError responses the assistant can act on. */
+export async function guard(body: () => Promise<CallToolResult>): Promise<CallToolResult> {
+  try {
+    return await body();
+  } catch (err) {
+    if (err instanceof GradescopeError) return errorResponse(err);
+    throw err;
+  }
+}
+
+export const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
+export const WRITES = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } as const;
+
+export const CONFIRM_TEXT =
+  "Must be true to actually make the change. Leave it false (the default) to get a preview. Only set it true after you have shown the user exactly what will change and they said yes.";
+
+export function confirmField() {
+  return looseBoolean().default(false).describe(CONFIRM_TEXT);
 }

@@ -71,6 +71,9 @@ export async function gradescopeFetch(
     const fresh = await refreshSession(session, opts);
     res = await attempt(path, fresh.cookieHeader, init, doFetch);
   }
-  if (res.status === 429) throw new RateLimitedError();
+  if (res.status === 429) {
+    const seconds = Number(res.headers.get("retry-after"));
+    throw new RateLimitedError(Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : undefined);
+  }
   return res;
 }
