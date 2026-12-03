@@ -51,10 +51,12 @@ Sign-in details: [sign-in](sign-in.md). Downloads: [downloads](downloads.md).
 | `npm run fresh-user -- --restore` | Puts those entries and the login back, then deletes the snapshot. |
 | `npm run fresh-user -- --status` | Prints what is set aside. |
 | `--dry-run` | With reset or restore, prints the plan and changes nothing. |
+| `--help` | Prints this usage. |
 | `--restore --adopt-bak` | Renames a hand-made `credentials.json.bak` (no snapshot) back to `credentials.json`. Without the flag it only says what it would do. |
 
 The snapshot is `gradescope-mcp-fresh-user/` next to the config folder (`~/.config/` on macOS and Linux), mode 0700, with a `manifest.json` and the login file at 0600.
 
+- Every line it prints starts with `Gradescope MCP:`, because the same command exists in sibling projects.
 - A second reset refuses until you restore, so the original entries are never overwritten.
 - Only the one key is edited, written atomically. A JSON file that does not parse is reported and left alone. `~/.claude.json` is never rewritten, only changed through `claude`. Project-scope Claude Code entries are reported, not touched.
 - A restore replaces whatever `gradescope` entry setup added with the original. If a new `credentials.json` exists by then, it is kept and the old one becomes `credentials.json.bak`.

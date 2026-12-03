@@ -61,6 +61,7 @@ Every fact has one home. Everywhere else links to it.
 - Commit subjects are conventional commits: `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`.
 - No AI attribution anywhere: no `Co-Authored-By` trailers and no "Generated with" lines in commits, PR text, code comments or docs.
 - Tests never touch a real login or a real app config. Use `useTempConfigDir` and the fakes in `tests/helpers/`. The live smoke test runs only with `GRADESCOPE_LIVE=1`.
+- Testing the new-user flow: `npm run fresh-user` resets this Mac to a new user. See [docs/internals/architecture.md](docs/internals/architecture.md#testing-the-new-user-flow).
 
 ## What CI checks for you
 

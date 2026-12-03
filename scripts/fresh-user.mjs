@@ -14,6 +14,7 @@ import { claudeDesktopConfigPath, defaultDeps } from "../build/setup.js";
 
 const SNAPSHOT_NAME = "gradescope-mcp-fresh-user";
 const SERVER = "gradescope";
+const PROJECT = "Gradescope MCP";
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -172,7 +173,8 @@ function apps(deps) {
 
 function makeDeps(overrides = {}) {
   const deps = defaultDeps(overrides);
-  return { ...deps, out: overrides.out ?? ((line) => process.stdout.write(`${line}\n`)) };
+  const write = overrides.out ?? ((line) => process.stdout.write(`${line}\n`));
+  return { ...deps, out: (line) => write(`${PROJECT}: ${line}`) };
 }
 
 function readManifest(env) {
@@ -348,10 +350,20 @@ export function status(_opts = {}, overrides = {}) {
 
 export function main(argv, overrides = {}) {
   const flags = new Set(argv);
+  if (flags.has("--help") || flags.has("-h")) {
+    process.stdout.write(`${PROJECT}: fresh-user. Make this machine look like a new user's, then undo it.
+  npm run fresh-user                       set aside the gradescope server entries and saved login
+  npm run fresh-user -- --restore          put them back
+  npm run fresh-user -- --status           show what is set aside
+  npm run fresh-user -- --dry-run          with reset or restore, print the plan only
+  npm run fresh-user -- --restore --adopt-bak   restore a hand-made credentials.json.bak
+`);
+    return 0;
+  }
   const known = new Set(["--restore", "--status", "--dry-run", "--adopt-bak"]);
   const bad = argv.filter((a) => !known.has(a));
   if (bad.length) {
-    process.stderr.write(`Unknown option ${bad[0]}. Options: --restore, --status, --dry-run, --adopt-bak\n`);
+    process.stderr.write(`${PROJECT}: Unknown option ${bad[0]}. Options: --restore, --status, --dry-run, --adopt-bak\n`);
     return 2;
   }
   const opts = { dryRun: flags.has("--dry-run"), adoptBak: flags.has("--adopt-bak") };
