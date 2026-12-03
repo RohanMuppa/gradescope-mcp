@@ -76,7 +76,8 @@ It changes no other entry in those apps. A second reset is refused until `--rest
 Flags:
 
 - `--sign-in-only`: keep the app entries and set aside only the saved login.
-- `--restore`: put back exactly what the reset removed. If a new login was saved since the reset, it keeps the new login in use, keeps the old one as `credentials.json.bak`, and says so. It deletes the snapshot only after everything is back. Running it twice is safe.
+- `--restore`: put back exactly what the reset removed. If a new login was saved since the reset, it keeps the new login in use, keeps the old one as `credentials.json.bak` (`.bak.1`, `.bak.2` when that name is taken), and says so. An app entry that is exactly the one `setup` adds is replaced by the original. A different entry is kept, reported, and left in the snapshot. It deletes the snapshot only after everything is back. Running it twice is safe.
+- Codex entries that `codex mcp add` cannot write back exactly (for example a working folder, timeouts or an HTTP server) are left in place and reported.
 - `--status`: print what is set aside, and whether a hand-made `credentials.json.bak` exists.
 - `--dry-run`: with a reset or `--restore`, print what would change and change nothing.
 - `--adopt-bak`: with `--restore` and no snapshot, put a hand-made `credentials.json.bak` back as the saved login.

@@ -19,12 +19,6 @@ const WORD_LIMITS: Record<string, number> = {
   "README.md": 800,
 };
 
-/**
- * Pages another change adds. Links and paths to these are not checked until they exist.
- * Remove an entry once its page is on main.
- */
-const PENDING: string[] = ["src/fresh-user.ts"];
-
 const LLMS_TXT_WORD_LIMIT = 250;
 
 /** Pages whose first paragraph after the title must start with "For ", naming who the page is for. */
@@ -40,7 +34,6 @@ const LINE_LIMITED = (file: string) =>
 
 const read = (relative: string) => fs.readFileSync(path.join(ROOT, relative), "utf8").replace(/\r\n/g, "\n");
 const exists = (relative: string) => fs.existsSync(path.join(ROOT, relative));
-const pending = (relative: string) => PENDING.some((p) => relative === p || relative.startsWith(`${p}/`));
 
 function docFiles(): string[] {
   const out: string[] = [];
@@ -120,7 +113,6 @@ describe("docs can be followed", () => {
           rawPath === ""
             ? file
             : path.posix.normalize(path.posix.join(path.posix.dirname(file), decodeURIComponent(rawPath)));
-        if (pending(targetFile)) continue;
         checked += 1;
         if (!exists(targetFile)) {
           problems.push(`${file}: link to "${target}" but ${targetFile} does not exist`);
@@ -142,7 +134,6 @@ describe("docs can be followed", () => {
       if (file === "CHANGELOG.md") continue;
       for (const match of withoutFences(read(file)).matchAll(/`((?:src|tests|scripts|\.github)\/[A-Za-z0-9_.\/-]+)`/g)) {
         const named = match[1].replace(/\/$/, "");
-        if (pending(named)) continue;
         checked += 1;
         if (!exists(named)) problems.push(`${file}: names \`${match[1]}\`, which does not exist`);
       }
