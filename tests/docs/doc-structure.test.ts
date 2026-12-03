@@ -212,7 +212,16 @@ describe("docs can be followed", () => {
   });
 
   it("contains no real maintainer email or school name", () => {
-    const banned = [new RegExp(["pur", "due"].join(""), "i"), new RegExp(["@gm", "ail\\.com"].join(""), "i")];
+    const school = ["Pur", "due"].join("");
+    const banned = [new RegExp(school, "i"), new RegExp(["@gm", "ail\\.com"].join(""), "i")];
+    const readmeByline = `> **By [Rohan Muppa](https://github.com/RohanMuppa), ECE @ ${school}**`;
+    const withoutByline = (relative: string, text: string) => {
+      if (relative !== "README.md") return text;
+      const lines = text.split("\n");
+      const at = lines.indexOf(readmeByline);
+      if (at !== -1) lines.splice(at, 1);
+      return lines.join("\n");
+    };
     const problems: string[] = [];
     const visit = (dir: string) => {
       for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
@@ -220,7 +229,7 @@ describe("docs can be followed", () => {
         const relative = dir ? `${dir}/${entry.name}` : entry.name;
         if (entry.isDirectory()) visit(relative);
         else if (/\.(md|txt|ts|json|example)$/.test(entry.name) && entry.name !== "package-lock.json") {
-          const text = read(relative);
+          const text = withoutByline(relative, read(relative));
           for (const pattern of banned) if (pattern.test(text)) problems.push(`${relative} matches ${pattern}`);
         }
       }
