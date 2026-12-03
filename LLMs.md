@@ -36,7 +36,7 @@ It registers the server in every supported AI app it finds, and running it again
 |---------|------|------------|
 | `ready_for_sign_in` | 0 | Go to step 4 |
 | `signed_in` | 0 | A login is already saved. Skip to step 5 |
-| `no_app` | 1 | No supported app found. Register the server in the person's app yourself with the command under [Do it yourself](README.md#do-it-yourself), and check that app's current docs for where. Then go to step 4 with `npx -y gradescope-mcp@latest login --email <their email>` |
+| `no_app` | 1 | No supported app found. Register the server in the person's app yourself with the command under [Set it up yourself](README.md#set-it-up-yourself), and check that app's current docs for where. Then go to step 4 with `npx -y gradescope-mcp@latest login --email <their email>` |
 
 Two `outcome` values in `apps` need you:
 
