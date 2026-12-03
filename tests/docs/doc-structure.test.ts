@@ -23,7 +23,7 @@ const WORD_LIMITS: Record<string, number> = {
  * Pages another change adds. Links and paths to these are not checked until they exist.
  * Remove an entry once its page is on main.
  */
-const PENDING: string[] = [];
+const PENDING: string[] = ["src/fresh-user.ts"];
 
 const LLMS_TXT_WORD_LIMIT = 250;
 

@@ -51,6 +51,7 @@ Every fact has one home. Everywhere else links to it.
 - **"Could not read it" is never "there is none."** A failed request must not come back as an empty list or a zero. A score not released reads "not released".
 - **Write tools need `confirm: true`** and return a preview otherwise. They have only run against fakes.
 - **Never call `/logout` in a test against a real account.** It ends every session of the account.
+- **Never run `gradescope-mcp fresh-user` yourself.** It sets aside a person's app setup and login to test a fresh install. Tell the human the command ([fresh-user](docs/reference/cli.md#fresh-user)).
 - **Unsubmitted rows are never opened.** Opening a timed quiz that has no submission can start its clock.
 - **A running agent sees only tool descriptions and tool answers.** Guidance an agent needs while using the server belongs in the tool text and error messages, mainly `SERVER_INSTRUCTIONS` in `src/mcp/tools/auth.ts` and `SIGN_IN_STEPS` in `src/auth/session.ts`.
 - **A password never goes into a command line, a log, or a tool answer.**

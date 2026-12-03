@@ -26,6 +26,18 @@ Save. The workflow filename must stay exactly `publish.yml`, because npm matches
 
 A prerelease version such as `1.1.0-rc.1` is published under the `next` dist-tag and never touches `latest`.
 
+## Test the new-user flow
+
+Before a release that changes `setup`, `login`, `doctor` or `LLMs.md`, try the install as a brand-new user on your own computer. Use your own terminal, not an AI app's: `fresh-user` refuses to run in an AI agent's shell. From a checkout, run `npm run build` and use `node build/index.js` in place of `gradescope-mcp`.
+
+1. Run `gradescope-mcp fresh-user --dry-run` and read what it would set aside.
+2. Run `gradescope-mcp fresh-user` and type `reset`. To test only the sign-in step, add `--sign-in-only`.
+3. Fully quit and reopen your AI app.
+4. Paste the prompt from [Set it up](../../README.md#set-it-up) into the app. Check each step against [LLMs.md](../../LLMs.md): what the agent says, the command it gives you, and the `doctor` result.
+5. Run `gradescope-mcp fresh-user --restore` and type `restore`. Then restart your AI apps.
+
+If you signed in during the test, `--restore` keeps both logins ([how](../reference/cli.md#fresh-user)).
+
 ## How the publish job decides
 
 `.github/scripts/npm-release.sh` compares `package.json` with what npm serves:

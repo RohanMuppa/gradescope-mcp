@@ -25,5 +25,8 @@ The config folder is `~/.config/gradescope-mcp` on Mac and Linux (`$XDG_CONFIG_H
 | `credentials.json` | Your email, password, and the Gradescope session cookies. |
 | `.auth.lock` | A lock so two servers never sign in at once. |
 | `auth-cooldown.json` | The time automatic sign-in resumes after Gradescope rejected a saved password. |
+| `credentials.json.bak` | An older login that `fresh-user --restore` kept because a newer one was saved meanwhile. |
+
+`fresh-user` keeps what it sets aside in the folder `gradescope-mcp-fresh-user`, next to the config folder and mode 0700, until `--restore` puts it back ([fresh-user](cli.md#fresh-user)).
 
 Downloads keep their own state in `.gradescope-sync.json` inside the download folder. See [Downloads](../internals/downloads.md).

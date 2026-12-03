@@ -71,7 +71,7 @@ describe("docs cover the rest of the user-visible surface", () => {
 
   it("the CLI reference names every command", () => {
     const doc = read("docs/reference/cli.md");
-    for (const command of ["setup", "login", "doctor", "status", "logout"]) {
+    for (const command of ["setup", "login", "doctor", "status", "logout", "fresh-user"]) {
       expect(doc, command).toMatch(new RegExp(`^## ${command}\\s*$`, "m"));
     }
   });
