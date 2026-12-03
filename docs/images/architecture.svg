@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 658" width="900" height="658" role="img" aria-labelledby="title desc">
+	<title id="title">How Gradescope MCP works</title>
+	<desc id="desc">Your AI app sends your question to the Gradescope MCP server on your computer. The server's Gradescope client reads gradescope.com over HTTPS and the answer flows back to your AI app. You sign in once in a terminal. The password stays in a private file on your computer, and the session cookies are reused.</desc>
+	<style>
+		svg {
+			--frame-bg: #f6f8fa; --frame-line: #d8dee4;
+			--card: #ffffff; --line: #d0d7de;
+			--text: #1f2328; --muted: #59636e; --arrow: #8c959f;
+			--chip: #f6f8fa; --chip-line: #d8dee4;
+			--tint: #eef2ff; --tint-line: #c7d2fe; --tint-text: #3730a3; --tint-muted: #6366f1;
+			--accent-line: #818cf8;
+		}
+		@media (prefers-color-scheme: dark) {
+			svg {
+				--frame-bg: #161b22; --frame-line: #30363d;
+				--card: #0d1117; --line: #30363d;
+				--text: #e6edf3; --muted: #9198a1; --arrow: #6e7681;
+				--chip: #161b22; --chip-line: #30363d;
+				--tint: #1b1d3a; --tint-line: #33377a; --tint-text: #c7d2fe; --tint-muted: #8f97f5;
+				--accent-line: #5b5fe0;
+			}
+		}
+		text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--text); }
+		.frame { fill: var(--frame-bg); stroke: var(--frame-line); }
+		.card { fill: var(--card); stroke: var(--line); }
+		.server { fill: var(--card); stroke: var(--accent-line); stroke-width: 1.5; }
+		.pill-title { fill: #ffffff; font-size: 16.5px; font-weight: 600; }
+		.pill-sub { fill: #e0e7ff; font-size: 12.5px; }
+		.title { font-size: 16px; font-weight: 600; }
+		.sub { fill: var(--muted); font-size: 12.5px; }
+		.chip { fill: var(--chip); stroke: var(--chip-line); }
+		.chip-text { font-size: 13px; font-weight: 500; }
+		.tint { fill: var(--tint); stroke: var(--tint-line); }
+		.tint-text { fill: var(--tint-text); font-size: 13px; font-weight: 500; }
+		.tint-muted { fill: var(--tint-muted); font-size: 12px; font-weight: 400; }
+		.step { fill: var(--chip); stroke: var(--chip-line); }
+		.step-text { font-size: 12px; }
+		.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; }
+		.flow { stroke: var(--arrow); stroke-width: 1.5; fill: none; }
+		.dashed { stroke-dasharray: 4 4; }
+		.head { fill: var(--arrow); }
+		.label { fill: var(--muted); font-size: 12px; }
+	</style>
+	<defs>
+		<linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#4f46e5"/>
+			<stop offset="1" stop-color="#7c3aed"/>
+		</linearGradient>
+		<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path class="head" d="M0 0.5 L10 5 L0 9.5 Z"/>
+		</marker>
+	</defs>
+
+	<rect class="frame" x="0.5" y="0.5" width="899" height="657" rx="24"/>
+
+	<g>
+		<rect x="378" y="28" width="380" height="64" rx="32" fill="url(#accent)"/>
+		<text class="pill-title" x="568" y="55" text-anchor="middle">Your AI app</text>
+		<text class="pill-sub" x="568" y="75" text-anchor="middle">Claude Desktop · Claude Code · Codex · Cursor</text>
+	</g>
+
+	<path class="flow" d="M548 98 V142" marker-end="url(#arrow)"/>
+	<path class="flow" d="M588 142 V98" marker-end="url(#arrow)"/>
+	<text class="label" x="536" y="124" text-anchor="end">your question</text>
+	<text class="label" x="600" y="124">your answer</text>
+
+	<g>
+		<rect class="server" x="264" y="148" width="608" height="198" rx="16"/>
+		<text class="title" x="568" y="178" text-anchor="middle">Gradescope MCP server</text>
+		<text class="sub" x="568" y="197" text-anchor="middle">runs on your computer, started by your AI app</text>
+
+		<rect class="tint" x="286" y="214" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="376" y="233.5" text-anchor="middle">Courses</text>
+		<rect class="tint" x="478" y="214" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="568" y="233.5" text-anchor="middle">Assignments</text>
+		<rect class="tint" x="670" y="214" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="760" y="233.5" text-anchor="middle">Due dates</text>
+
+		<rect class="tint" x="286" y="254" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="376" y="273.5" text-anchor="middle">Grades</text>
+		<rect class="tint" x="478" y="254" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="568" y="273.5" text-anchor="middle">Rubrics &amp; feedback</text>
+		<rect class="tint" x="670" y="254" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="760" y="273.5" text-anchor="middle">Submissions</text>
+
+		<rect class="tint" x="286" y="294" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="376" y="313.5" text-anchor="middle">Download</text>
+		<rect class="tint" x="478" y="294" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="568" y="313.5" text-anchor="middle">Upload<tspan class="tint-muted"> · asks first</tspan></text>
+		<rect class="tint" x="670" y="294" width="180" height="30" rx="8"/>
+		<text class="tint-text" x="760" y="313.5" text-anchor="middle">Roster &amp; extensions<tspan class="tint-muted"> · staff</tspan></text>
+	</g>
+
+	<path class="flow" d="M548 352 V392" marker-end="url(#arrow)"/>
+	<path class="flow" d="M588 392 V352" marker-end="url(#arrow)"/>
+
+	<g>
+		<rect class="card" x="264" y="398" width="608" height="114" rx="16"/>
+		<text class="title" x="568" y="426" text-anchor="middle">Gradescope client</text>
+		<text class="sub" x="568" y="445" text-anchor="middle">reads Gradescope pages for every tool</text>
+
+		<rect class="chip" x="286" y="460" width="132" height="30" rx="8"/>
+		<text class="chip-text" x="352" y="479.5" text-anchor="middle">Caching</text>
+		<rect class="chip" x="430" y="460" width="132" height="30" rx="8"/>
+		<text class="chip-text" x="496" y="479.5" text-anchor="middle">Rate limits</text>
+		<rect class="chip" x="574" y="460" width="132" height="30" rx="8"/>
+		<text class="chip-text" x="640" y="479.5" text-anchor="middle">Session</text>
+		<rect class="chip" x="718" y="460" width="132" height="30" rx="8"/>
+		<text class="chip-text" x="784" y="479.5" text-anchor="middle">HTML parsing</text>
+	</g>
+
+	<path class="flow" d="M548 518 V560" marker-end="url(#arrow)"/>
+	<path class="flow" d="M588 560 V518" marker-end="url(#arrow)"/>
+	<text class="label" x="536" y="543" text-anchor="end">HTTPS request</text>
+	<text class="label" x="600" y="543">HTML page</text>
+
+	<g>
+		<rect x="378" y="566" width="380" height="64" rx="32" fill="url(#accent)"/>
+		<text class="pill-title" x="568" y="593" text-anchor="middle">gradescope.com</text>
+		<text class="pill-sub" x="568" y="613" text-anchor="middle">your courses, grades and submissions</text>
+	</g>
+
+	<g>
+		<rect class="card" x="28" y="148" width="196" height="364" rx="16"/>
+		<text class="title" x="126" y="178" text-anchor="middle">Sign-in</text>
+		<text class="sub" x="126" y="197" text-anchor="middle">once, in a terminal</text>
+
+		<rect class="step" x="40" y="212" width="172" height="52" rx="10"/>
+		<text class="step-text" x="126" y="234" text-anchor="middle">Run <tspan class="mono">login</tspan></text>
+		<text class="step-text" x="126" y="250" text-anchor="middle">in your terminal</text>
+		<path class="flow" d="M126 268 V284" marker-end="url(#arrow)"/>
+
+		<rect class="step" x="40" y="288" width="172" height="52" rx="10"/>
+		<text class="step-text" x="126" y="310" text-anchor="middle">Password in a private</text>
+		<text class="step-text" x="126" y="326" text-anchor="middle">file on your computer</text>
+		<path class="flow" d="M126 344 V360" marker-end="url(#arrow)"/>
+
+		<rect class="step" x="40" y="364" width="172" height="52" rx="10"/>
+		<text class="step-text" x="126" y="386" text-anchor="middle">Plain HTTPS sign-in,</text>
+		<text class="step-text" x="126" y="402" text-anchor="middle">no browser</text>
+		<path class="flow" d="M126 420 V436" marker-end="url(#arrow)"/>
+
+		<rect class="step" x="40" y="440" width="172" height="52" rx="10"/>
+		<text class="step-text" x="126" y="462" text-anchor="middle">Session cookies</text>
+		<text class="step-text" x="126" y="478" text-anchor="middle">reused, renewed by itself</text>
+	</g>
+
+	<path class="flow dashed" d="M214 466 H258" marker-end="url(#arrow)"/>
+</svg>

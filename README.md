@@ -1,13 +1,16 @@
 # Gradescope MCP
 
-[![npm version](https://img.shields.io/npm/v/gradescope-mcp.svg)](https://www.npmjs.com/package/gradescope-mcp)
-[![License: MIT](https://img.shields.io/github/license/RohanMuppa/gradescope-mcp.svg)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/gradescope-mcp)](https://www.npmjs.com/package/gradescope-mcp) [![downloads per month](https://img.shields.io/npm/dm/gradescope-mcp)](https://www.npmjs.com/package/gradescope-mcp) [![build](https://img.shields.io/github/actions/workflow/status/RohanMuppa/gradescope-mcp/ci.yml?branch=main&label=build)](https://github.com/RohanMuppa/gradescope-mcp/actions/workflows/ci.yml) [![license MIT](https://img.shields.io/github/license/RohanMuppa/gradescope-mcp)](LICENSE) [![node version](https://img.shields.io/node/v/gradescope-mcp)](https://nodejs.org/)
 
-For students, instructors and TAs who use Gradescope and an AI app.
+> **By [Rohan Muppa](https://github.com/RohanMuppa), ECE @ Purdue**
 
-It lets your AI see your Gradescope classes. It works with Claude Desktop, Claude Code, Codex, Cursor, and any other app that supports [MCP](https://modelcontextprotocol.io). It changes something only after you say yes.
+For students, instructors and TAs who use Gradescope and an AI app. It lets your AI see your Gradescope classes, so you can just ask:
 
-By [Rohan Muppa](https://github.com/RohanMuppa).
+> "What's due this week?" · "How did I do on Homework 2?" · "Show me the feedback on my midterm" · "Save my graded work to my computer"
+
+Works with Claude Desktop, Claude Code, Codex, Cursor and any other app that supports [MCP](https://modelcontextprotocol.io). It reads your courses, and it changes something, like an upload or an extension, only after you say yes.
+
+<p align="center"><img src="docs/images/architecture.svg" alt="Your AI app sends your question to the Gradescope MCP server on your computer. The server reads gradescope.com over HTTPS, with caching, rate limits and a saved session, and sends the answer back. You sign in once in a terminal, and your password stays in a private file on your computer." width="820"></p>
 
 ## Set it up
 
