@@ -1,6 +1,6 @@
 # Download internals
 
-How `download_course_content` works and why. The code is in `src/download/`, driven by `src/mcp/tools/download.ts`.
+For anyone changing `download_course_content`: how it works and why. The code is in `src/download/`, driven by `src/mcp/tools/download.ts`.
 
 ## What it saves
 
@@ -34,7 +34,7 @@ A fully saved course costs two requests to re-check.
 
 ## Limits
 
-`maxFiles` (500), `maxMinutes` (8), and `maxTotalMB` (2048) end the run cleanly, and the next run continues. A single file is capped at 512 MB. Requests go out one at a time, about one per second.
+The limits ([defaults](../reference/tools.md#download_course_content)) end the run cleanly, and the next run continues from the state file. Requests go out one at a time, about one per second.
 
 ## What it never does
 

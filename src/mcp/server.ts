@@ -32,7 +32,7 @@ export function createServer(
   const server = new McpServer(
     {
       name: "gradescope-mcp",
-      version: "1.1.0",
+      version: "1.2.0",
     },
     { instructions: SERVER_INSTRUCTIONS }
   );

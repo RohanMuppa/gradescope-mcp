@@ -1,5 +1,7 @@
 # Tools
 
+For anyone who needs the exact arguments and answers of each tool.
+
 Every MCP tool the server registers, in the order an AI app lists them. Arguments marked * are required. Dates are local time in the course's timezone as `YYYY-MM-DDTHH:MM`, or with a `Z` or `+HH:MM` offset for an exact instant.
 
 **Write tools** (`upload_submission`, `update_extension`, `update_assignment_dates`) change real data. They do nothing unless `confirm` is `true`. Without it they return a preview of exactly what would change, and the AI is told to show it to you and ask first. They have only run against a fake Gradescope, never the real site.
@@ -51,7 +53,7 @@ Saves your own material to disk, once per assignment: the blank PDF (when the in
 
 - Choose courses with `courseIds`, `term`, or `allCourses`.
 - Other arguments: `includeStaffCourses`, `include`, `downloadPath` (default `~/Downloads/Gradescope`), `existing` (`skip` or `keep_both`), `dryRun`.
-- Limits: `maxFiles` (500), `maxMinutes` (8), `maxTotalMB` (2048).
+- Limits that end the run cleanly: `maxFiles` (default 500), `maxMinutes` (default 8), `maxTotalMB` (default 2048). A single file is capped at 512 MB.
 
 Layout, limits and re-run rules: [Downloads](../internals/downloads.md).
 
@@ -77,4 +79,4 @@ Layout, limits and re-run rules: [Downloads](../internals/downloads.md).
 
 ## clear_cache
 
-Drops all cached Gradescope data. Courses are cached for 1 hour, assignments for 30 minutes, grades for 5 minutes, rubrics for 15 minutes. No arguments.
+Drops all cached Gradescope data. The course list is cached for 1 hour. Each course's assignment list is cached for 30 minutes, and `get_grades` reads scores from it, so a new score can take up to 30 minutes to appear without `clear_cache`. No arguments.

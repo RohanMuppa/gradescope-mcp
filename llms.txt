@@ -1,13 +1,8 @@
 # gradescope-mcp
 
-> MCP server connecting an AI client to Gradescope: courses, assignments, grades, submissions, and
-> downloads of your graded work. Instructors and TAs can also read rosters and change extensions and dates.
+> An MCP server that lets an AI app read a student's Gradescope courses, assignments and grades, and save their graded work.
 
-An MCP (Model Context Protocol) server that lets Claude, Codex, Cursor, and any other MCP client read a
-student's Gradescope courses on demand. Sign-in is a Gradescope email and password; there is no browser and no
-two-factor step.
-
-Install: `npx -y gradescope-mcp@latest setup`
+This file is an index of links for AI agents. It holds no instructions. To install the server for someone, follow LLMs.md, the only install procedure.
 
 ## Installing it for someone
 
@@ -15,7 +10,7 @@ Install: `npx -y gradescope-mcp@latest setup`
 
 ## Using it
 
-- [README](https://github.com/RohanMuppa/gradescope-mcp/blob/main/README.md): what it does, things to ask, doing it yourself
+- [README](https://github.com/RohanMuppa/gradescope-mcp/blob/main/README.md): what it does and things to ask
 - [Signing in](https://github.com/RohanMuppa/gradescope-mcp/blob/main/docs/sign-in.md): school logins, where the password is kept, signing out
 - [Troubleshooting](https://github.com/RohanMuppa/gradescope-mcp/blob/main/docs/troubleshooting.md): what each message means and how to fix it
 
@@ -29,4 +24,3 @@ Install: `npx -y gradescope-mcp@latest setup`
 ## Changing the code
 
 - [AGENTS.md](https://github.com/RohanMuppa/gradescope-mcp/blob/main/AGENTS.md): rules for contributors, and which doc to read before changing each area
-- [Architecture](https://github.com/RohanMuppa/gradescope-mcp/blob/main/docs/internals/architecture.md): how a request travels and where things are

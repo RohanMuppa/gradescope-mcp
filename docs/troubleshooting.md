@@ -1,5 +1,7 @@
 # Troubleshooting
 
+For anyone whose AI app cannot reach Gradescope, or who sees an error code from the server.
+
 Start with this command. It checks Node, your saved login, and one real request to Gradescope, and says what to fix:
 
 ```bash
@@ -14,8 +16,8 @@ Each code is what the server returns in an error. Your AI usually turns it into 
 |------|---------------|------------|
 | `AUTH_REQUIRED` | Nobody is signed in. | Run `npx -y gradescope-mcp@latest login`, or ask your AI to sign you in. |
 | `AUTH_EXPIRED` | Gradescope ended the session and the server could not renew it. | Sign in again with `login`. |
-| `INVALID_CREDENTIALS` | Gradescope did not accept that email and password. | Re-type both. If you use "Log in with your school", set a password first: [Signing in](sign-in.md#if-you-use-log-in-with-your-school). If you changed your password, run `login` again. Automatic sign-in pauses for a minute after a rejection. |
-| `AUTH_IN_PROGRESS` | Another sign-in is running on this computer. | Wait a few seconds and try again. `logout` exits with code 2 and deletes nothing in this case. |
+| `INVALID_CREDENTIALS` | Gradescope did not accept that email and password. | Re-type both. If you use "Log in with your school", set a password first: [Signing in](sign-in.md#if-you-use-log-in-with-your-school). If you changed your password, run `login` again ([what happens meanwhile](sign-in.md#switch-accounts-or-change-your-password)). |
+| `AUTH_IN_PROGRESS` | Another sign-in is running on this computer. | Wait a few seconds and try again. |
 | `NETWORK_ERROR` | The server could not reach Gradescope. | Check your internet connection and try again. |
 | `RATE_LIMITED` | Gradescope asked the server to slow down. | Wait a minute. The server already backs off and retries twice. |
 | `NOT_AUTHORIZED` | The page is for instructors or TAs and you are a student in that course. | Not a sign-in problem, so do not sign in again. Use a course where you are staff, or a student tool. |
@@ -27,15 +29,15 @@ Each code is what the server returns in an error. Your AI usually turns it into 
 
 ## The AI says it can't find Gradescope
 
-Fully quit and reopen the app. Run `npx -y gradescope-mcp@latest setup` to register the server again, and read its output: an app with a different `gradescope` entry reports `different_left` and is not changed. Add `--replace` to change it.
+Fully quit and reopen the app. Run `npx -y gradescope-mcp@latest setup` to register the server again, and read its output. An app that already has a different `gradescope` entry is left alone unless you add `--replace` ([setup](reference/cli.md#setup)).
 
 ## A download stopped early
 
-`download_course_content` stops cleanly at `maxFiles` (500), `maxMinutes` (8), `maxTotalMB` (2048), or when sign-in is lost. Ask again and it continues. Files already saved are skipped. Items waiting on grades are tried again.
+`download_course_content` stops cleanly at one of its [limits](reference/tools.md#download_course_content), or when sign-in is lost. Ask again and it continues where it stopped ([how a re-run works](internals/downloads.md#re-running-is-safe)).
 
 ## Items missing from a download
 
-An assignment that is not submitted yet is never opened, because opening an unsubmitted timed quiz can start its clock. Image-only submissions are not saved yet. Typed (online) assignments have no PDF, so only the score note is saved. The summary file in the download folder (`Gradescope download summary.md`) lists the problems and the courses skipped on purpose, with reasons. Details: [Downloads](internals/downloads.md).
+Some items are skipped on purpose, such as an assignment you have not submitted. Open `Gradescope download summary.md` in the download folder. It lists each problem and each course skipped on purpose, with the reason. What is skipped and why: [Downloads](internals/downloads.md#what-it-never-does).
 
 ## Still stuck
 

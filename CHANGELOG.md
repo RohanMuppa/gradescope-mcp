@@ -2,6 +2,13 @@
 
 What changed in each published version, newest first. Every change that ships to users adds a line under its version here ([how](docs/internals/releasing.md)). Write the line for someone who uses the server: say what they will notice, not what the code does.
 
+## 1.2.0 (2026-12-02)
+
+- feat: `gradescope-mcp fresh-user`, for maintainers, sets aside the server's entry in each AI app and the saved login so the install can be tried as a brand-new user, and `--restore` puts everything back. It never signs out of Gradescope, and it runs only for a person at a terminal who types the confirming word. See [fresh-user](docs/reference/cli.md#fresh-user).
+- fix: when you are not signed in, the AI now asks you to run `npx -y gradescope-mcp@latest login` in a terminal, so your password stays out of the chat. It asks for the password in the chat only when you have no terminal.
+- fix: the server no longer reads a `.env` file from the folder your AI app starts it in. A `.env` in an open project could change which Gradescope login it used. Set `GRADESCOPE_EMAIL` and `GRADESCOPE_PASSWORD` in your app's `env` block instead ([settings](docs/reference/settings.md)).
+- docs: each fact has one home, each page says who it is for, and `llms.txt` is a short index that sends installers to `LLMs.md`. The `clear_cache` reference now says what is cached: courses for an hour, assignment lists and their scores for 30 minutes.
+
 ## 1.1.0 (2026-12-02)
 
 - feat: setting it up is now one prompt. Paste "Set up Gradescope for me. Follow https://raw.githubusercontent.com/RohanMuppa/gradescope-mcp/main/LLMs.md" into an AI app that can run commands. It asks for your Gradescope email, connects the server to your apps, and gives you one command to type your password into. Your password never goes in the chat.

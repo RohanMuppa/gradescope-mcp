@@ -9,17 +9,19 @@ import { authStatus, loginAndSave, logout, logoutMessage } from "./auth/session.
 import type { FetchLike } from "./gradescope/auth.js";
 import { GradescopeError } from "./utils/errors.js";
 import { formatDoctor, runDoctor } from "./doctor.js";
-import { formatSetup, runSetup, type SetupDeps } from "./setup.js";
+import { runFreshUser } from "./fresh-user.js";
+import { defaultDeps, formatSetup, runSetup, type SetupDeps } from "./setup.js";
 
-export const CLI_COMMANDS = ["login", "logout", "status", "setup", "doctor", "help", "--help", "-h"];
+export const CLI_COMMANDS = ["login", "logout", "status", "setup", "doctor", "fresh-user", "help", "--help", "-h"];
 
 export interface CliIO {
   stdin: Readable & { isTTY?: boolean; setRawMode?: (mode: boolean) => unknown };
-  stdout: { write: (s: string) => unknown };
+  stdout: { write: (s: string) => unknown; isTTY?: boolean };
   stderr: { write: (s: string) => unknown };
   fetch?: FetchLike;
   promptEmail?: () => Promise<string>;
   promptPassword?: () => Promise<string>;
+  promptLine?: (question: string) => Promise<string>;
   setupDeps?: Partial<SetupDeps>;
   nodeVersion?: string;
 }
@@ -36,6 +38,8 @@ const USAGE = `Usage:
   gradescope-mcp doctor [--json] Check Node, the saved sign-in and one real request
   gradescope-mcp status          Show who is signed in
   gradescope-mcp logout          Delete the saved login
+  gradescope-mcp fresh-user [--restore | --status] [--dry-run]
+                                 For maintainers: try the install as a new user, then undo it
 `;
 
 interface LoginArgs {
@@ -95,10 +99,10 @@ function readHidden(question: string, io: CliIO): Promise<string> {
   });
 }
 
-async function readEmail(io: CliIO): Promise<string> {
+async function readLine(question: string, io: CliIO): Promise<string> {
   const rl = createInterface({ input: io.stdin, output: io.stdout as NodeJS.WritableStream });
   try {
-    return await rl.question("Gradescope email: ");
+    return await rl.question(question);
   } finally {
     rl.close();
   }
@@ -132,7 +136,7 @@ async function loginCommand(args: string[], io: CliIO): Promise<number> {
         );
         return 2;
       }
-      email ||= (await (io.promptEmail ?? (() => readEmail(io)))()).trim();
+      email ||= (await (io.promptEmail ?? (() => readLine("Gradescope email: ", io)))()).trim();
       password = await (io.promptPassword ?? (() => readHidden("Gradescope password: ", io)))();
     }
 
@@ -193,6 +197,15 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       return setupCommand(rest, io);
     case "doctor":
       return doctorCommand(rest, io);
+    case "fresh-user":
+      return runFreshUser(rest, {
+        deps: defaultDeps(io.setupDeps),
+        out: (s) => io.stdout.write(s),
+        err: (s) => io.stderr.write(s),
+        stdinIsTTY: io.stdin.isTTY === true,
+        stdoutIsTTY: io.stdout.isTTY === true,
+        prompt: io.promptLine ?? ((question) => readLine(question, io)),
+      });
     case "logout": {
       try {
         const r = await logout({ fetch: io.fetch });

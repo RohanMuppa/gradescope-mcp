@@ -1,22 +1,8 @@
 /**
- * Configuration and constants for the Gradescope MCP server.
- */
-
-// Load environment variables
-import "dotenv/config";
-
-/**
- * Cache TTL values in milliseconds.
- * These are locked constants for consistent cache behavior.
+ * Cache lifetimes for the Gradescope MCP server, in milliseconds.
+ * The server reads no `.env` file: an app starts it in a folder the user did not pick.
  */
 export const CACHE_TTLS = {
-  courses: 3_600_000,      // 1 hour
-  assignments: 1_800_000,  // 30 minutes
-  grades: 300_000,         // 5 minutes
-  rubrics: 900_000,        // 15 minutes
+  courses: 3_600_000,
+  assignments: 1_800_000,
 } as const;
-
-/**
- * Type representing cache data types.
- */
-export type CacheDataType = keyof typeof CACHE_TTLS;

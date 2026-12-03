@@ -1,6 +1,6 @@
 {
   "name": "gradescope-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "MCP server that lets AI apps read your Gradescope courses, assignments and grades, and download your graded work",
   "main": "build/index.js",
@@ -32,7 +32,6 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "cheerio": "^1.2.0",
-    "dotenv": "^17.2.4",
     "zod": "^4.0.0"
   },
   "devDependencies": {

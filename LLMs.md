@@ -1,10 +1,10 @@
 # Install Gradescope MCP for someone
 
-You are an AI agent, and a person has asked you to install `gradescope-mcp`. It lets their AI app read their Gradescope courses, assignments and grades. Follow this page top to bottom. You run steps 1, 2, 3 and 5. Only step 4 needs the person. If a step fails and you cannot fix it yourself, stop and tell them what failed.
+For an AI agent that a person asked to install `gradescope-mcp`. The server lets their AI app read their Gradescope courses, assignments and grades. Follow this page top to bottom. You run steps 1, 2, 3 and 5. Only step 4 needs the person. If a step fails and you cannot fix it yourself, stop and tell them what failed.
 
 Keep your messages to the person short and plain: one or two sentences, no jargon, no command output. Use the **Say** lines below nearly word for word. Fill the `<...>` parts. Do not narrate commands you run.
 
-Not installing? To change this repository, read [AGENTS.md](AGENTS.md). For what each tool and command does, see [docs/reference/](docs/reference/tools.md).
+This page is the only install procedure. Not installing? To change this repository, read [AGENTS.md](AGENTS.md). For what each tool and command does, see [docs/reference/](docs/reference/tools.md).
 
 ## Step 1: check Node
 
@@ -26,7 +26,7 @@ npx -y gradescope-mcp@latest setup --email <their email> --json
 
 Allow a minute: the first run downloads the package. Keep `@latest`, or `npx` can run an old copy.
 
-It registers the server in every AI app it finds: Claude Desktop and Cursor by editing their config files, Claude Code and Codex through their own CLIs. Running it again changes nothing that is already right. Stdout is one JSON object:
+It registers the server in every supported AI app it finds, and running it again is safe ([details](docs/reference/cli.md#setup)). Stdout is one JSON object:
 
 ```json
 {"state": "ready_for_sign_in", "apps": [{"app": "Claude Code", "outcome": "added"}], "restart": ["Claude Code"], "next": {"command": "npx -y gradescope-mcp@latest login --email you@school.edu", "needsHuman": true}}
@@ -36,9 +36,9 @@ It registers the server in every AI app it finds: Claude Desktop and Cursor by e
 |---------|------|------------|
 | `ready_for_sign_in` | 0 | Go to step 4 |
 | `signed_in` | 0 | A login is already saved. Skip to step 5 |
-| `no_app` | 1 | No supported app found. Register the command `npx -y gradescope-mcp@latest` in the person's app yourself (on Windows `cmd /c npx -y gradescope-mcp@latest`), check that app's current docs for where, then go to step 4 with `npx -y gradescope-mcp@latest login --email <their email>` |
+| `no_app` | 1 | No supported app found. Register the server in the person's app yourself with the command under [Do it yourself](README.md#do-it-yourself), and check that app's current docs for where. Then go to step 4 with `npx -y gradescope-mcp@latest login --email <their email>` |
 
-Each entry in `apps` has an `outcome`: `added`, `current`, `replaced`, `different_left` or `failed`.
+Two `outcome` values in `apps` need you:
 
 - `different_left`: that app already has a `gradescope` entry that runs something else. It was left alone. Tell the person, and pass `--replace` only if they want it changed.
 - `failed`: read its `message`, fix it if you can, and run setup again.
@@ -68,7 +68,7 @@ If the person's app has no terminal at all (Claude Desktop alone), use the `grad
 npx -y gradescope-mcp@latest doctor --json
 ```
 
-Output is `{"allOk": true, "checks": [{"id": "node", "ok": true, "line": "..."}, ...]}` with checks `node`, `signed_in` and `account`. `account` makes one real request to Gradescope. When `allOk` is false, each failed check's `line` names its fix. Apply it, then run doctor again.
+Read `allOk` ([output](docs/reference/cli.md#doctor)). When it is false, each failed check's `line` names its fix. Apply it, then run doctor again.
 
 When `allOk` is true, **Say:** "All set. Fully quit and reopen <the apps in `restart`>, then ask me: What's due this week?" If `restart` is empty, skip the restart and **Say:** "All set. Ask me: What's due this week?"
 
