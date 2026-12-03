@@ -28,7 +28,6 @@ Every fact has one home. Everywhere else links to it.
 |-----|--------|-------|
 | `README.md` | a student | what it does, the one install prompt, doing it yourself, things to ask |
 | `LLMs.md` | an agent installing it for a student | the install steps and the messages to say, and nothing else |
-| `llms.txt` | any AI agent that finds the repo | links to the pages below, and no instructions |
 | `docs/sign-in.md`, `docs/troubleshooting.md` | a student with a question or a problem | how to use it and how to fix it |
 | `docs/reference/` | anyone who needs the exact behavior | every tool, command and setting |
 | `docs/internals/` | someone changing the code | how it works and why it is that way |
@@ -70,7 +69,7 @@ Every fact has one home. Everywhere else links to it.
 `tests/docs/` runs in `npm run test:run`. It fails, and names what to fix, when:
 
 - a relative link, an `#anchor`, or a `src/` or `tests/` path named in a doc points at nothing;
-- a page grows past its word limit or does not open with its reader line, or `llms.txt` stops being a short index;
+- a page grows past its word limit or does not open with its reader line;
 - `CHANGELOG.md` has no entry for the version in `package.json`;
 - a page under `docs/` is not named in this file, or `CLAUDE.md` stops importing this file;
 - a registered tool, error code or environment variable is missing from its reference page;

@@ -2,6 +2,10 @@
 
 What changed in each published version, newest first. Every change that ships to users adds a line under its version here ([how](docs/internals/releasing.md)). Write the line for someone who uses the server: say what they will notice, not what the code does.
 
+## 1.2.1 (2026-12-02)
+
+- docs: a shorter, simpler README. The install steps for an AI agent live only in `LLMs.md`; `llms.txt` is gone.
+
 ## 1.2.0 (2026-12-02)
 
 - feat: `gradescope-mcp fresh-user`, for maintainers, sets aside the server's entry in each AI app and the saved login so the install can be tried as a brand-new user, and `--restore` puts everything back. It never signs out of Gradescope, and it runs only for a person at a terminal who types the confirming word. See [fresh-user](docs/reference/cli.md#fresh-user).
