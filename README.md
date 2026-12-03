@@ -8,7 +8,7 @@ For students, instructors and TAs who use Gradescope and an AI app. It lets your
 
 > "What's due this week?" · "How did I do on Homework 2?" · "Show me the feedback on my midterm" · "Save my graded work to my computer"
 
-Works with Claude Desktop, Claude Code, Codex, Cursor and any other app that supports [MCP](https://modelcontextprotocol.io). It reads your courses, and it changes something, like an upload or an extension, only after you say yes.
+Works with Claude Desktop, Claude Code, Codex, Cursor and any other app that supports [MCP](https://modelcontextprotocol.io).
 
 ## Set it up
 
@@ -18,9 +18,7 @@ Paste this into your AI app:
 Set up Gradescope for me. Follow https://raw.githubusercontent.com/RohanMuppa/gradescope-mcp/main/LLMs.md
 ```
 
-Your AI asks for your email, then gives you one command to type your password into. Restart your AI app when it's done.
-
-This needs an app that can run commands, like Claude Code, Codex or Cursor. Otherwise, [set it up yourself](#set-it-up-yourself).
+Your AI asks for your email, then gives you one command to type your password into. Restart your AI app when it's done. This needs an app that can run commands, like Claude Code, Codex or Cursor. Otherwise, [set it up yourself](#set-it-up-yourself).
 
 ## Set it up yourself
 
