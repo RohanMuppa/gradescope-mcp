@@ -14,7 +14,7 @@ Find the area you are changing. Read its doc first, and update that doc in the s
 | Downloads: `src/download/`, `src/mcp/tools/download.ts` | [docs/internals/downloads.md](docs/internals/downloads.md) | `docs/reference/tools.md` |
 | A tool's arguments or output: `src/mcp/tools/` | [docs/reference/tools.md](docs/reference/tools.md) | README tool list, for a new tool |
 | A command or flag: `src/cli.ts`, `src/setup.ts`, `src/doctor.ts` | [docs/reference/cli.md](docs/reference/cli.md) | [LLMs.md](LLMs.md), for anything the install steps use |
-| A setting, a saved file or an environment variable: `src/auth/credentials.ts`, `src/utils/lifecycle.ts` | [docs/reference/settings.md](docs/reference/settings.md) | `.env.example` |
+| A setting, a saved file or an environment variable: `src/auth/credentials.ts`, `src/utils/lifecycle.ts` | [docs/reference/settings.md](docs/reference/settings.md) | |
 | Requests, parsers, errors: `src/gradescope/`, `src/utils/errors.ts` | [docs/internals/architecture.md](docs/internals/architecture.md) | `docs/troubleshooting.md`, for a new error code |
 | CI, versions, publishing: `.github/workflows/` | [docs/internals/releasing.md](docs/internals/releasing.md) | |
 
