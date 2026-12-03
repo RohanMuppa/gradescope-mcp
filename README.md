@@ -10,8 +10,6 @@ For students, instructors and TAs who use Gradescope and an AI app. It lets your
 
 Works with Claude Desktop, Claude Code, Codex, Cursor and any other app that supports [MCP](https://modelcontextprotocol.io). It reads your courses, and it changes something, like an upload or an extension, only after you say yes.
 
-<p align="center"><img src="docs/images/architecture.svg" alt="Your AI app sends your question to the Gradescope MCP server on your computer. The server reads gradescope.com over HTTPS, with caching, rate limits and a saved session, and sends the answer back. You sign in once in a terminal, and your password stays in a private file on your computer." width="820"></p>
-
 ## Set it up
 
 Paste this into your AI app:
