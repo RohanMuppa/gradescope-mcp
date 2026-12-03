@@ -78,7 +78,12 @@ function classify(entry: unknown, platform: NodeJS.Platform): Entry {
     : { state: "different" };
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+/** True when an app's `gradescope` entry is exactly what setup writes. */
+export function isServerEntry(entry: unknown, platform: NodeJS.Platform): boolean {
+  return classify(entry, platform).state === "current";
+}
+
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -112,6 +117,15 @@ export function claudeDesktopConfigPath(deps: SetupDeps): string | null {
     .sort((a, b) => b.at - a.at)[0];
   if (newest) return path.join(root, newest.name, file);
   return path.join(deps.env.APPDATA || path.join(deps.home, "AppData", "Roaming"), "Claude", file);
+}
+
+export function cursorConfigPath(deps: SetupDeps): string {
+  return path.join(deps.home, ".cursor", "mcp.json");
+}
+
+/** Where Claude Code keeps user-scope MCP servers. */
+export function claudeCodeConfigPath(deps: SetupDeps): string {
+  return path.join(deps.env.CLAUDE_CONFIG_DIR || deps.home, ".claude.json");
 }
 
 interface Target {
@@ -171,10 +185,9 @@ function claudeCodeTarget(deps: SetupDeps): Target {
     detected: deps.run("claude", ["--version"]).status === 0,
     inspect() {
       // `claude mcp get` also answers for project-scope entries, so read the user-scope file directly.
-      const dir = deps.env.CLAUDE_CONFIG_DIR || deps.home;
       let config: unknown;
       try {
-        config = JSON.parse(fs.readFileSync(path.join(dir, ".claude.json"), "utf8"));
+        config = JSON.parse(fs.readFileSync(claudeCodeConfigPath(deps), "utf8"));
       } catch {
         return { state: "missing" };
       }
@@ -222,7 +235,7 @@ export function detectApps(deps: SetupDeps): Target[] {
   const targets: Target[] = [];
   const desktop = claudeDesktopConfigPath(deps);
   if (desktop) targets.push(fileTarget("Claude Desktop", desktop, fs.existsSync(path.dirname(desktop)), deps));
-  const cursor = path.join(deps.home, ".cursor", "mcp.json");
+  const cursor = cursorConfigPath(deps);
   targets.push(fileTarget("Cursor", cursor, fs.existsSync(path.dirname(cursor)), deps));
   targets.push(claudeCodeTarget(deps), codexTarget(deps));
   return targets.filter((t) => t.detected);
