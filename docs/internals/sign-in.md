@@ -1,6 +1,6 @@
 # Sign-in internals
 
-How the server signs in, keeps a login, and stays safe when several processes share it. For how a person signs in, see [Signing in](../sign-in.md).
+For anyone changing sign-in. How the server signs in, keeps a login, and stays safe when several processes share it. For how a person signs in, see [Signing in](../sign-in.md).
 
 ## How a login works
 

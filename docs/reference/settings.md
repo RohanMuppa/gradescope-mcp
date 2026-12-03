@@ -1,5 +1,7 @@
 # Settings
 
+For anyone who needs the exact environment variables and saved files.
+
 Most people set nothing. The server needs a saved login and that is all.
 
 ## Environment variables

@@ -1,5 +1,7 @@
 # Commands
 
+For anyone running `gradescope-mcp` in a terminal: every command, flag and exit code.
+
 `gradescope-mcp` with no arguments runs the MCP server on stdio. Your AI app starts it. Every other command runs in a terminal. Use `npx -y gradescope-mcp@latest <command>`, or `gradescope-mcp <command>` if you installed it globally.
 
 ## setup

@@ -1,5 +1,7 @@
 # Signing in
 
+For anyone using the server who wants to sign in, switch accounts or sign out.
+
 You sign in to Gradescope once, with your Gradescope email and password. There is no browser window and no two-factor step. After that the server renews the login by itself.
 
 ## Sign in
@@ -28,10 +30,7 @@ Your school login keeps working on gradescope.com as before.
 
 ## Where your password is kept
 
-Your email and password are saved in a private file that only you can read:
-
-- Mac and Linux: `~/.config/gradescope-mcp/credentials.json`
-- Windows: `%APPDATA%\gradescope-mcp\credentials.json`
+Your email and password are saved in `credentials.json`, a private file that only you can read. Its folder for each system is in [settings](reference/settings.md#saved-files).
 
 They are sent to gradescope.com and nowhere else. The AI app never reads the file. The server uses it to sign in again when Gradescope ends your session.
 
@@ -55,6 +54,6 @@ If you set `GRADESCOPE_EMAIL` and `GRADESCOPE_PASSWORD` in your app's config, re
 
 ## Several AI apps at once
 
-Each AI app window starts its own small server, about 75 MB. They share one saved login and take turns when it needs renewing, so they never sign in on top of each other. A server exits when its app closes, and forgets the session and cached data after 10 minutes without use.
+Each AI app window starts its own small server. They share one saved login and take turns when it needs renewing, so they never sign in on top of each other. A server exits when its app closes, and forgets the session and cached data after [a while without use](reference/settings.md#environment-variables).
 
 If sign-in fails, see [troubleshooting](troubleshooting.md).

@@ -6,7 +6,9 @@
 
 > **By [Rohan Muppa](https://github.com/RohanMuppa)**
 
-Lets your AI see your Gradescope classes, so you can just ask:
+For students, instructors and TAs who use Gradescope and an AI app.
+
+It lets your AI see your Gradescope classes, so you can ask:
 
 > "What's due this week?" · "What did I get on each homework in CS 101?" · "Save all my graded work to my computer"
 
@@ -27,12 +29,12 @@ This needs an AI app that can run commands: Claude Code, Codex, Cursor, Windsurf
 ## Do it yourself
 
 1. Install [Node.js](https://nodejs.org/) (the LTS version, 22 or newer).
-2. In a terminal, run `npx -y gradescope-mcp@latest setup`. It adds Gradescope to Claude Desktop, Claude Code, Cursor, and Codex.
+2. In a terminal, run `npx -y gradescope-mcp@latest setup`. It adds Gradescope to each AI app it supports ([which apps](docs/reference/cli.md#setup)).
 3. Run `npx -y gradescope-mcp@latest login`. It asks for your email, then your password (nothing shows as you type). Restart your AI app.
 
 Another app? Add the command `npx -y gradescope-mcp@latest` to its MCP settings (on Windows, `cmd /c npx -y gradescope-mcp@latest`). Check it with `npx -y gradescope-mcp@latest doctor`.
 
-**Do you click "Log in with your school"?** You don't have a Gradescope password yet. Go to https://www.gradescope.com/reset_password, enter your school email, and set one from the email you get. Your school login keeps working on gradescope.com. Details: [docs/sign-in.md](docs/sign-in.md).
+**Do you click "Log in with your school"?** Then you have no Gradescope password yet. [Set one first](docs/sign-in.md#if-you-use-log-in-with-your-school).
 
 ## Things to ask
 
@@ -58,11 +60,9 @@ Every tool the server registers. Arguments and results are in [docs/reference/to
 - **Instructors and TAs:** `get_course_members`, `get_graders`, `get_extensions`, `update_extension`, `update_assignment_dates`
 - **Housekeeping:** `clear_cache`
 
-`upload_submission`, `update_extension` and `update_assignment_dates` change real data. They do nothing until you confirm.
-
 ## Privacy
 
-Your email and password are saved in one private file on your computer, readable only by you. They are sent to gradescope.com and nowhere else. The AI never sees your password when you sign in with `login`. To sign out, ask "Sign me out of Gradescope" or run `npx -y gradescope-mcp@latest logout`. Where the file is: [docs/sign-in.md](docs/sign-in.md#where-your-password-is-kept).
+Your password stays in a private file on your computer and goes only to gradescope.com. The AI never sees it when you sign in with `login`. [Where it is kept, and how to sign out](docs/sign-in.md#where-your-password-is-kept).
 
 ## More
 

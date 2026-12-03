@@ -1,5 +1,7 @@
 # Releasing gradescope-mcp
 
+For the maintainer cutting a release, and anyone changing `.github/workflows/`.
+
 Releases are cut by merging a version bump to `main`. GitHub Actions publishes to npm with trusted publishing (OIDC). There is no `NPM_TOKEN` secret anywhere.
 
 ## One-time setup (the maintainer does this once)
@@ -43,11 +45,11 @@ Other rules:
 - Re-runs are safe. A version already on npm is never published twice.
 - The GitHub release is created from that run's commit with generated notes, and a release that already exists is left alone.
 
-## Why latest moves on publish (a difference from Brightspace)
+## Why latest moves at publish time
 
-Brightspace publishes to a `staged` tag and moves `latest` only after the tarball is downloadable. That needs `npm dist-tag add`, and trusted publishing only authorises `npm publish`, not dist-tag changes.
+A safer order would publish to a `staged` tag and move `latest` only once the tarball downloads. That needs `npm dist-tag add`, and trusted publishing authorises only `npm publish`, not dist-tag changes.
 
-Here a stable version goes straight to `latest`, and the job then waits for the tarball before the GitHub release is created. In the short window before npm serves the tarball, `npx gradescope-mcp@latest` can fail to download. Re-running the job after a timeout waits again and finishes the release.
+So a stable version goes straight to `latest`, and the job then waits for the tarball before the GitHub release is created. In the short window before npm serves the tarball, `npx gradescope-mcp@latest` can fail to download. Re-running the job after a timeout waits again and finishes the release.
 
 If a newer version ever sits on npm under a non-`latest` tag, the job fails with the exact command to run by hand: `npm dist-tag add gradescope-mcp@<version> latest`. Then re-run the job.
 
@@ -69,4 +71,4 @@ npm is deprecating publish tokens that bypass 2FA (GitHub changelog, 2026-07-07)
 
 ## TODO
 
-- MCP Registry listing: Brightspace mirrors each release into registry.modelcontextprotocol.io from a `registry` job that uses `mcp-publisher login github-oidc`. That needs a `server.json` and an `mcpName` in `package.json`, neither of which exists here yet.
+- MCP Registry listing: a `registry` job could mirror each release into registry.modelcontextprotocol.io with `mcp-publisher login github-oidc`. That needs a `server.json` and an `mcpName` in `package.json`, and neither exists yet.
