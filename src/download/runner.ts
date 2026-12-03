@@ -7,6 +7,7 @@
 
 import { join, posix } from "node:path";
 import { mkdir } from "node:fs/promises";
+import { LOGIN_COMMAND } from "../auth/session.js";
 import {
   getSubmissionDetail,
   listCourseAssignments,
@@ -477,7 +478,7 @@ function describe(r: DownloadResult): string {
     `Saved ${c.downloaded} file(s) (${(r.bytes / 1048576).toFixed(1)} MB) into ${r.root}.`,
     `Already had ${c.skipped}. Refreshed ${c.refreshed}. Waiting on grades or not released: ${c.pending}. Not available: ${c.not_available}. Problems: ${c.failed}.`,
   ];
-  if (r.stopped === "auth") parts.push("Stopped because the Gradescope sign-in was lost. Sign in again with gradescope_login, then run again to continue.");
+  if (r.stopped === "auth") parts.push(`Stopped because the Gradescope sign-in was lost. Sign in again with \`${LOGIN_COMMAND}\`, then run again to continue.`);
   else if (r.stopped) parts.push(`Stopped early (${r.stopped.replace(/_/g, " ")}). ${c.not_attempted} assignment(s) not attempted. Run again to continue; saved files are skipped.`);
   if (r.summaryFile) parts.push(`A summary is in ${r.summaryFile}.`);
   return parts.join(" ");

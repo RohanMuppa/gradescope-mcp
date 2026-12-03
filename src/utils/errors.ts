@@ -118,7 +118,7 @@ export class AuthExpiredError extends GradescopeError {
       "AUTH_EXPIRED",
       "Authentication expired",
       undefined,
-      "Run the login tool to re-authenticate"
+      "Ask the user to sign in again with `npx -y gradescope-mcp@latest login` in a terminal, or gradescope_login if they have no terminal"
     );
     this.name = "AuthExpiredError";
   }

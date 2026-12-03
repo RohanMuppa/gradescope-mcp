@@ -25,9 +25,16 @@ import {
   type CredentialSource,
 } from "./credentials.js";
 
+export const LOGIN_COMMAND = "npx -y gradescope-mcp@latest login";
+
+/** How an agent gets a person signed in. Every sign-in message uses this, so they never disagree. */
+export const SIGN_IN_STEPS =
+  `Ask the user to run \`${LOGIN_COMMAND}\` in a terminal they can type in. It asks for the password there, ` +
+  "so the password never enters the chat. Only if they have no terminal, ask for their Gradescope email " +
+  "and password and call gradescope_login.";
+
 export const SIGN_IN_INSTRUCTION =
-  "Not signed in to Gradescope. Walk the user through sign-in: ask for their Gradescope email, " +
-  "then their password, then call gradescope_login. School-SSO users must first set a Gradescope " +
+  `Not signed in to Gradescope. ${SIGN_IN_STEPS} School-SSO users must first set a Gradescope ` +
   "password at https://www.gradescope.com/reset_password with their school email.";
 
 export interface SignInOptions {
@@ -269,7 +276,7 @@ function requireSignIn(): GradescopeError {
     "AUTH_REQUIRED",
     SIGN_IN_INSTRUCTION,
     undefined,
-    "Run the chat sign-in flow: ask for email and password, then call gradescope_login."
+    SIGN_IN_STEPS
   );
 }
 
@@ -321,8 +328,8 @@ function rejectedPassword(retryAt: number): GradescopeError {
   return new GradescopeError(
     "INVALID_CREDENTIALS",
     "Gradescope no longer accepts the saved password (it may have been changed), so automatic sign-in is paused " +
-      `for ${seconds} more seconds to avoid locking the account. Ask the user for their current Gradescope password and call gradescope_login.`,
+      `for ${seconds} more seconds to avoid locking the account. The user must sign in again with their current password. ${SIGN_IN_STEPS}`,
     undefined,
-    "Ask the user to sign in again with gradescope_login. Do not call gradescope_logout."
+    "Sign in again as the message says. Do not call gradescope_logout."
   );
 }

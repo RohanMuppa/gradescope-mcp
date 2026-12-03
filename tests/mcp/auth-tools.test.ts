@@ -36,6 +36,17 @@ describe("auth tools", () => {
     expect(client.getInstructions()).toContain("AUTH_REQUIRED");
   });
 
+  it("sends the user to the terminal login first, and to gradescope_login only without a terminal", async () => {
+    const { client, call } = await connect();
+    const login = (await client.listTools()).tools.find((t) => t.name === "gradescope_login")!;
+    const status = await call("gradescope_auth_status");
+    for (const text of [client.getInstructions()!, login.description!, status.json.message as string]) {
+      expect(text).toContain("npx -y gradescope-mcp@latest login");
+      expect(text).toMatch(/only if they have no terminal/i);
+      expect(text.indexOf("gradescope-mcp@latest login")).toBeLessThan(text.indexOf("call gradescope_login"));
+    }
+  });
+
   it("walks through status, login, status, logout", async () => {
     const { call } = await connect();
 

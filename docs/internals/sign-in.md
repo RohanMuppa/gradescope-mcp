@@ -35,4 +35,4 @@ When a saved password is rejected, the server writes a 60-second cooldown (`auth
 
 An agent sees only tool descriptions, tool answers, and `SERVER_INSTRUCTIONS` (`src/mcp/tools/auth.ts`). It never reads these docs. So guidance such as "never call `gradescope_logout` to recover from an error" lives in the tool text. Change that text and the matching test in `tests/mcp/auth-tools.test.ts` together.
 
-The install flow in [LLMs.md](../../LLMs.md) keeps the password out of the chat by giving the person a terminal command. `gradescope_login` stays as the fallback for apps with no terminal.
+Every message that tells an agent how to sign someone in uses `SIGN_IN_STEPS` from `src/auth/session.ts`: the person runs `login` in a terminal, and `gradescope_login` is only for someone with no terminal. **Why:** the server instructions used to say "ask for the password, then call `gradescope_login`" while [LLMs.md](../../LLMs.md) said the password must never enter the chat. An agent got both and could follow either (fixed in 1.2.0).

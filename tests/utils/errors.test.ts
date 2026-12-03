@@ -103,6 +103,6 @@ describe("AuthExpiredError", () => {
     expect(err.code).toBe("AUTH_EXPIRED");
     expect(err.name).toBe("AuthExpiredError");
     expect(err.message).toBe("Authentication expired");
-    expect(err.suggestedAction).toBe("Run the login tool to re-authenticate");
+    expect(err.suggestedAction).toContain("gradescope-mcp@latest login");
   });
 });
