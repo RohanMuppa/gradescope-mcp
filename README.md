@@ -22,18 +22,47 @@ Set up Gradescope for me. Follow https://raw.githubusercontent.com/RohanMuppa/gr
 
 Your AI asks for your email, then gives you one command to type your password into. Restart your AI app when it's done.
 
-This needs an app that can run commands, like Claude Code, Codex or Cursor. Otherwise, set it up yourself.
+This needs an app that can run commands, like Claude Code, Codex or Cursor. Otherwise, [set it up yourself](#set-it-up-yourself).
 
 ## Set it up yourself
 
-1. Install [Node.js](https://nodejs.org/) 22 or newer.
-2. Run `npx -y gradescope-mcp@latest setup`.
-3. Run `npx -y gradescope-mcp@latest login` and type your email and password.
-4. Restart your AI app.
+Before you start, you need two things:
 
-Another app? Add the command `npx -y gradescope-mcp@latest` to its MCP settings. On Windows, use `cmd /c npx -y gradescope-mcp@latest`.
+- [Node.js](https://nodejs.org/) 22 or newer.
+- A Gradescope password. If you sign in with "Log in with your school", you don't have one yet. [Set a Gradescope password](docs/sign-in.md#if-you-use-log-in-with-your-school) first.
 
-Use "Log in with your school"? [Set a Gradescope password first](docs/sign-in.md#if-you-use-log-in-with-your-school).
+Then set it up in three steps:
+
+1. In a terminal, add Gradescope to your AI apps: Claude Desktop, Claude Code, Cursor and Codex, whichever you have.
+
+   ```
+   npx -y gradescope-mcp@latest setup
+   ```
+
+2. Sign in. The command asks for your Gradescope email and password. Nothing shows as you type the password, and that is normal.
+
+   ```
+   npx -y gradescope-mcp@latest login
+   ```
+
+3. Restart your AI app and ask "What's due this week?"
+
+<details>
+<summary>Using a different AI app?</summary>
+
+Add this command to the app's MCP settings, then do steps 2 and 3:
+
+```
+npx -y gradescope-mcp@latest
+```
+
+On Windows, use this command instead:
+
+```
+cmd /c npx -y gradescope-mcp@latest
+```
+
+</details>
 
 ## Things to ask
 
