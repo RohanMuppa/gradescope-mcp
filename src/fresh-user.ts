@@ -24,7 +24,7 @@ const SERVER = "gradescope";
 const PREFIX = "Gradescope MCP: ";
 const COMMAND = `npx -y ${PACKAGE_SPEC} fresh-user`;
 
-export type Mode = "full" | "sign-in-only";
+type Mode = "full" | "sign-in-only";
 type JsonApp = "Claude Desktop" | "Cursor";
 const JSON_APPS: readonly JsonApp[] = ["Claude Desktop", "Cursor"];
 
@@ -35,13 +35,13 @@ export interface CodexEntry {
   env: Record<string, string>;
 }
 
-export type Item =
+type Item =
   | { kind: "json-config"; app: JsonApp; file: string; entry: unknown }
   | { kind: "claude-code"; entry: unknown }
   | { kind: "codex"; entry: CodexEntry }
   | { kind: "credentials"; original: string; stored: string };
 
-export interface Manifest {
+interface Manifest {
   version: 1;
   createdAt: string;
   mode: Mode;
@@ -348,7 +348,7 @@ function parseItem(raw: unknown): Item {
   throw new FreshUserError(`an item of kind ${JSON.stringify(raw.kind)} is not understood`);
 }
 
-export function parseManifest(raw: unknown): Manifest {
+function parseManifest(raw: unknown): Manifest {
   if (!isObject(raw)) throw new FreshUserError("it is not a JSON object");
   if (raw.version !== 1) throw new FreshUserError(`version ${JSON.stringify(raw.version)} is not one this gradescope-mcp knows`);
   if (raw.mode !== "full" && raw.mode !== "sign-in-only") throw new FreshUserError("its mode is not understood");
@@ -408,7 +408,7 @@ function discover(mode: Mode, deps: SetupDeps, dir: string): { items: Item[]; no
   return { items, notes };
 }
 
-export interface FreshUserOptions {
+interface FreshUserOptions {
   action: "reset" | "restore" | "status" | "help";
   signInOnly: boolean;
   dryRun: boolean;
@@ -437,7 +437,7 @@ const HELP = [
   "It never signs out of Gradescope. Reset and restore run only in a person's own terminal, not in CI or an AI agent.",
 ];
 
-export function parseFreshUserArgs(args: string[]): FreshUserOptions | string {
+function parseFreshUserArgs(args: string[]): FreshUserOptions | string {
   const known = ["--restore", "--status", "--dry-run", "--sign-in-only", "--adopt-bak", "--yes-i-am-human", "--help", "-h"];
   const unknown = args.find((a) => !known.includes(a));
   if (unknown) return `Unknown option: ${unknown}.`;
