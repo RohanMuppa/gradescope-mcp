@@ -40,3 +40,23 @@ Sign-in details: [sign-in](sign-in.md). Downloads: [downloads](downloads.md).
 `npm run test:run` runs everything. Tests use a fake Gradescope (`tests/helpers/mock-gradescope.ts`, `tests/helpers/fake-site.ts`) and a temporary config folder (`tests/helpers/temp-config.ts`), so none touches your real login. Sanitized real pages live in `tests/fixtures/real/`. The live smoke test runs only with `GRADESCOPE_LIVE=1` and needs a real account. Never call `/logout` in a test against a real account: it ends every session of that account.
 
 `tests/docs/` checks the docs against themselves and against the source. [AGENTS.md](../../AGENTS.md) lists what it enforces.
+
+## Testing the new-user flow
+
+`npm run fresh-user` (`scripts/fresh-user.mjs`, not shipped in the npm package) makes your own machine look like a new user's, so you can walk the README prompt, setup, sign-in and doctor from scratch. It reuses the app locations in `src/setup.ts` and the credentials path in `src/auth/credentials.ts`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run fresh-user` | Records, then removes, only the `gradescope` entry in Claude Desktop, Cursor, Claude Code (user scope, via `claude mcp remove`) and Codex (via `codex mcp remove`). Moves `credentials.json` aside. |
+| `npm run fresh-user -- --restore` | Puts those entries and the login back, then deletes the snapshot. |
+| `npm run fresh-user -- --status` | Prints what is set aside. |
+| `--dry-run` | With reset or restore, prints the plan and changes nothing. |
+| `--restore --adopt-bak` | Renames a hand-made `credentials.json.bak` (no snapshot) back to `credentials.json`. Without the flag it only says what it would do. |
+
+The snapshot is `gradescope-mcp-fresh-user/` next to the config folder (`~/.config/` on macOS and Linux), mode 0700, with a `manifest.json` and the login file at 0600.
+
+- A second reset refuses until you restore, so the original entries are never overwritten.
+- Only the one key is edited, written atomically. A JSON file that does not parse is reported and left alone. `~/.claude.json` is never rewritten, only changed through `claude`. Project-scope Claude Code entries are reported, not touched.
+- A restore replaces whatever `gradescope` entry setup added with the original. If a new `credentials.json` exists by then, it is kept and the old one becomes `credentials.json.bak`.
+- It never calls `logout`, which would end every Gradescope session of the account. **Why:** a reset must not sign the browser out.
+- A saved entry holds its `env` values in the manifest, so the snapshot folder is as private as the login.
