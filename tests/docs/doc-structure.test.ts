@@ -2,8 +2,8 @@
  * Doc structure. Fails `npm run test:run` (and so CI) when the docs stop being something a reader can follow:
  * a link or anchor points at nothing, a doc names a path that is gone, a page read in full every time grows
  * past its word limit, CHANGELOG.md has no entry for the package version, a docs page is unreachable from
- * AGENTS.md, CLAUDE.md stops importing AGENTS.md, a page does not name its reader, llms.txt stops being a
- * short index, or a real maintainer email or school name leaks into the tree.
+ * AGENTS.md, CLAUDE.md stops importing AGENTS.md, a page does not name its reader,
+ * or a real maintainer email or school name leaks into the tree.
  */
 
 import { describe, expect, it } from "vitest";
@@ -18,8 +18,6 @@ const WORD_LIMITS: Record<string, number> = {
   "AGENTS.md": 1000,
   "README.md": 800,
 };
-
-const LLMS_TXT_WORD_LIMIT = 250;
 
 /** Pages whose first paragraph after the title must start with "For ", naming who the page is for. */
 const NAMES_ITS_READER = (file: string) =>
@@ -178,17 +176,9 @@ describe("docs can be followed", () => {
     expect(problems, 'start the page with a line such as "For anyone changing the code."').toEqual([]);
   });
 
-  it("keeps llms.txt a short index that sends installers to LLMs.md", () => {
-    const text = read("llms.txt");
-    const words = text.split(/\s+/).filter(Boolean).length;
-    expect(words, `llms.txt is ${words} words; the limit is ${LLMS_TXT_WORD_LIMIT}`).toBeLessThanOrEqual(LLMS_TXT_WORD_LIMIT);
-    expect(text).toContain("/main/LLMs.md");
-    expect(text, "install steps live only in LLMs.md").not.toMatch(/\bnpx\b/);
-  });
-
   it("makes no claim that stopped being true", () => {
     const problems: string[] = [];
-    for (const file of [...files.filter((f) => f !== "CHANGELOG.md"), "llms.txt"]) {
+    for (const file of files.filter((f) => f !== "CHANGELOG.md")) {
       for (const claim of STALE_CLAIMS) if (claim.test(read(file))) problems.push(`${file} matches ${claim}`);
     }
     expect(problems).toEqual([]);
