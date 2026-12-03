@@ -1,20 +1,23 @@
 # Changelog
 
-Newest first. A simplified git log for the next agent.
+What changed in each published version, newest first. Every change that ships to users adds a line under its version here ([how](docs/internals/releasing.md)). Write the line for someone who uses the server: say what they will notice, not what the code does.
 
-## 2026-12-02 · main @ 72a94b2 (merged from worktree-agent-ad2cc9dca868e57a9) · not deployed (not on npm)
-Data tools. Parity with nyuoss/gradescope-api plus more: `list_courses`, `list_assignments`, `get_grades`, `list_submissions`, `get_assignment_submission`, `upload_submission`, `get_course_members`, `get_graders` (experimental), `get_extensions`, `update_extension`, `update_assignment_dates`, `download_course_content`. Files: `src/gradescope/{api,html,parse-*}.ts`, `src/mcp/tools/{courses,submissions,members,extensions,assignment-dates,download}.ts`, `src/download/*`, `src/utils/dates.ts`, `NOTICE`, README.
-- New dependency: `cheerio` (HTML parsing). New error code `NOT_AUTHORIZED`.
-- `gradescopeFetch` no longer re-logs in on a role-denied 401 (JSON body "not authorized"); `gsRequest` turns it into NOT_AUTHORIZED. A plain 401 still re-logs in once. 429 now carries Retry-After and `gsRequest` retries twice.
-- Write tools (`upload_submission`, `update_extension`, `update_assignment_dates`) need `confirm: true`, otherwise they return a preview. They have only run against fakes, never the real site.
-- `createServer` now makes its own cache (was module-level) so tests are isolated.
-- Real-site facts found: staff `/courses/:id` shows only a recent subset, staff must read `/courses/:id/assignments`; staff assignment `id` is not numeric, use the url; graded copy `GET .../submissions/:sid.pdf` answers 200 application/pdf directly; roster has `js-rosterName` user ids only for some rows.
-- Live end-to-end check on the real account: one course downloaded 102 files (76 PDFs, all valid %PDF), 0 problems; re-run counts fixed to match.
-- Download state lives in `<folder>/.gradescope-sync.json` (0600), keyed by ids. Rows with no submission link (Submit button or plain text) are never opened.
+## 1.1.0 (2026-12-02)
 
-## 2026-12-02 · main @ 5cbc441 · not deployed (not on npm)
-Sign-in for students: chat tools (`gradescope_login`, `gradescope_auth_status`, `gradescope_logout`) and CLI (`gradescope-mcp login|logout|status`, `--password-stdin` for agents). Credentials saved to `~/.config/gradescope-mcp/credentials.json` (0600). Files: `src/auth/*`, `src/gradescope/{auth,client}.ts`, `src/cli.ts`, `src/mcp/tools/auth.ts`, README.
-- Verified on the real site: unauthenticated pages return **401** (not a redirect); only the `signed_token` cookie matters; cookies last ~20 years; **/logout ends every session of the account**, so never call it in tests against a real account.
-- Data code must use `gradescopeFetch()` (re-logs in once on 401, single-flight, cross-process lock).
-- Server exits when stdin closes or its parent dies; idle RSS ~46 MB.
-- Sanitized real pages in `tests/fixtures/real/`; live smoke test runs only with `GRADESCOPE_LIVE=1`.
+- feat: setting it up is now one prompt. Paste "Set up Gradescope for me. Follow https://raw.githubusercontent.com/RohanMuppa/gradescope-mcp/main/LLMs.md" into an AI app that can run commands. It asks for your Gradescope email, connects the server to your apps, and gives you one command to type your password into. Your password never goes in the chat.
+- feat: `gradescope-mcp setup` adds the server to Claude Desktop, Claude Code, Cursor and Codex in one go. It is safe to run twice and never replaces a `gradescope` entry that runs something else unless you add `--replace`. `--json` prints the result for an AI to read.
+- feat: `gradescope-mcp doctor` checks Node, your saved sign-in, and one real request to Gradescope, and says how to fix what failed. `--json` prints the result for an AI to read.
+- feat: `gradescope-mcp login --email you@school.edu` now asks only for the password.
+- docs: the README is short, and the details moved to `docs/`. Added `LLMs.md` (install steps for an AI), `llms.txt`, and `AGENTS.md`.
+
+## 1.0.0 (2026-12-02)
+
+First release on npm.
+
+- Sign in once with your Gradescope email and password, from the terminal (`gradescope-mcp login`) or in the chat (`gradescope_login`). The login is saved on your computer, and renewed by itself when Gradescope ends the session. Several AI apps share it.
+- Read your courses, assignments, scores, submissions, rubrics, comments and autograder results: `list_courses`, `list_assignments`, `get_grades`, `list_submissions`, `get_assignment_submission`. A score that is not released reads "not released", never 0.
+- Save your graded work to a folder with `download_course_content`: blank PDFs, your submissions, graded copies, score notes, and autograder output. Running it again fetches only what is new and never overwrites a file you edited.
+- Instructors and TAs can read rosters and extensions and change them: `get_course_members`, `get_graders` (experimental), `get_extensions`, `update_extension`, `update_assignment_dates`.
+- Students can submit files with `upload_submission`.
+- The three tools that change data (`upload_submission`, `update_extension`, `update_assignment_dates`) do nothing until you confirm, and show a preview first. They have only been tested against a fake Gradescope, not the real site.
+- Parts are ported from [nyuoss/gradescope-api](https://github.com/nyuoss/gradescope-api) (MIT). See [NOTICE](NOTICE).

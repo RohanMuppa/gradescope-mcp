@@ -45,7 +45,9 @@ Other rules:
 
 ## Why latest moves on publish (a difference from Brightspace)
 
-Brightspace publishes to a `staged` tag and moves `latest` only after the tarball is downloadable. That needs `npm dist-tag add`, and trusted publishing only authorises `npm publish`, not dist-tag changes. Here a stable version goes straight to `latest`, and the job then waits for the tarball before the GitHub release is created. In the short window before npm serves the tarball, `npx gradescope-mcp@latest` can fail to download. Re-running the job after a timeout waits again and finishes the release.
+Brightspace publishes to a `staged` tag and moves `latest` only after the tarball is downloadable. That needs `npm dist-tag add`, and trusted publishing only authorises `npm publish`, not dist-tag changes.
+
+Here a stable version goes straight to `latest`, and the job then waits for the tarball before the GitHub release is created. In the short window before npm serves the tarball, `npx gradescope-mcp@latest` can fail to download. Re-running the job after a timeout waits again and finishes the release.
 
 If a newer version ever sits on npm under a non-`latest` tag, the job fails with the exact command to run by hand: `npm dist-tag add gradescope-mcp@<version> latest`. Then re-run the job.
 
