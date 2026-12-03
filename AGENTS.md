@@ -42,7 +42,7 @@ Every fact has one home. Everywhere else links to it.
 - **Delete what stopped being true** in the same PR. History goes in `CHANGELOG.md`.
 - **A doc that misled you is a bug.** Fix the doc or example in the same PR, not only your change.
 - **`LLMs.md` and this file stay short.** Both are read in full every time, so CI enforces a word limit on each. Detail goes in `docs/`.
-- **Examples use made-up people.** Write `you@school.edu`, `jdoe` and "Example University". Never put a real email, name, or school in the repo.
+- **Examples use made-up people.** Write `you@school.edu`, `jdoe` and "Example University". Never put a real email, name, or school in the repo, except the README byline.
 
 ## Changing behavior
 

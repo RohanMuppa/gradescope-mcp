@@ -2,6 +2,10 @@
 
 What changed in each published version, newest first. Every change that ships to users adds a line under its version here ([how](docs/internals/releasing.md)). Write the line for someone who uses the server: say what they will notice, not what the code does.
 
+## 1.2.2 (2026-12-03)
+
+- docs: the README opens with badges, a byline and example questions. "Set it up yourself" gives one command per step and says up front that a school login needs a Gradescope password.
+
 ## 1.2.1 (2026-12-02)
 
 - docs: a shorter, simpler README. The install steps for an AI agent live only in `LLMs.md`; `llms.txt` is gone.
