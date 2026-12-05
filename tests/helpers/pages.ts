@@ -20,6 +20,7 @@ export interface StudentRow {
   score?: string;
   statusText?: string;
   submitButton?: boolean;
+  templateUrl?: string;
   release?: string;
   due?: string;
   lateDue?: string;
@@ -29,7 +30,7 @@ export function studentCoursePage(rows: StudentRow[]): string {
   const trs = rows
     .map((r) => {
       const head = r.submitButton
-        ? `<th class="table--primaryLink" role="rowheader" scope="row"><button class="js-submitAssignment" data-assignment-id="${r.assignmentId}" type="button">${r.name}</button></th>`
+        ? `<th class="table--primaryLink" role="rowheader" scope="row"><button class="js-submitAssignment" data-assignment-id="${r.assignmentId}" data-template-url="${esc(r.templateUrl ?? "")}" type="button">${r.name}</button></th>`
         : r.submissionId
           ? `<th class="table--primaryLink" role="rowheader" scope="row"><a aria-label="View Assignment" href="/courses/${r.courseId}/assignments/${r.assignmentId}/submissions/${r.submissionId}">${r.name}</a></th>`
           : `<th class="table--primaryLink" role="rowheader" scope="row">${r.name}</th>`;

@@ -65,7 +65,7 @@ cmd /c npx -y gradescope-mcp@latest
 - "What's due this week?"
 - "What did I get on each homework in CS 101?"
 - "Why did I lose points on question 3?"
-- "Save all my graded work to my computer."
+- "Download all available Gradescope files for CS 101 to my computer." Repeat the same request for updates.
 - "Upload `hw3.pdf` to Homework 3."
 - "Give Sam a 2-day extension on Homework 4." (instructors and TAs)
 

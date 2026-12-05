@@ -1,4 +1,4 @@
-import { mkdtemp, readdir } from "node:fs/promises";
+import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -57,6 +57,32 @@ describe("download_course_content tool", () => {
     expect(res.json.dryRun).toBe(true);
     expect(res.json.plan[0].assignments).toHaveLength(2);
     expect(site.calls.map((c) => c.path)).toEqual(["/account", "/courses/10"]);
+  });
+
+  it("saves a shared handout from the course list without opening the unsubmitted assignment", async () => {
+    const { call, site } = await connectFake({
+      ...routes(),
+      "GET /courses/10": studentCoursePage([
+        { courseId: "10", assignmentId: "105", name: "HW5", submitButton: true, templateUrl: "https://bucket.s3.amazonaws.com/tpl.pdf?sig=T" },
+        { courseId: "10", assignmentId: "106", name: "Quiz", submitButton: true },
+      ]),
+    });
+    const target = await mkdtemp(join(tmpdir(), "gs-handout-"));
+    const args = { courseIds: ["10"], downloadPath: target, writeSummary: false };
+    const listing = await call("list_assignments", { courseId: "10" });
+    expect(JSON.stringify(listing.json)).not.toContain("sig=T");
+    const first = await call("download_course_content", args);
+    expect(first.json.counts.downloaded).toBe(1);
+    expect(first.json.unsubmitted).toEqual([
+      expect.objectContaining({ assignment: "HW5", handout: "downloaded" }),
+      expect.objectContaining({ assignment: "Quiz", handout: "no_link" }),
+    ]);
+    expect(await readFile(join(target, "Fall 2026", "CS - Intro", "HW5", "Assignment.pdf"), "utf8")).toBe(Buffer.from(PDF_BYTES).toString("utf8"));
+    expect(await readdir(target)).toEqual([".gradescope-sync.json", "Fall 2026"]);
+
+    const again = await call("download_course_content", args);
+    expect(again.json.counts).toMatchObject({ downloaded: 0, skipped: 1 });
+    expect(site.calls.map((c) => c.path)).toEqual(["/courses/10", "/account", "/tpl.pdf?sig=T"]);
   });
 
   it("sends progress notifications when the client asks for them", async () => {

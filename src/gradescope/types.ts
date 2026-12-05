@@ -19,7 +19,11 @@ export interface Course {
 export type StudentStatus = "graded" | "submitted" | "no_submission" | "unknown";
 
 /** One row of the student assignment table on /courses/:id. */
+// Download-only metadata. Signed URLs must stay out of serialized tool responses.
+export const listedHandout = Symbol("listedHandout");
+
 export interface StudentAssignment {
+  [listedHandout]?: string;
   /** null for a plain-text row (closed assignment) that carries no link and no button. */
   assignmentId: string | null;
   name: string;

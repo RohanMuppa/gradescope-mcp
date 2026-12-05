@@ -49,7 +49,9 @@ One submission: uploaded file names, score per question, rubric items, comments,
 
 ## download_course_content
 
-Saves your own material to disk, once per assignment: the blank PDF (when the instructor shares it), your submitted files, the graded copy, a score and rubric note, and autograder output.
+Run the same download for your first pull and for updates. It skips files already saved and checks for newly available work. It can save a shared handout for an unsubmitted assignment while leaving the assignment page closed. The `unsubmitted` result names those assignments and reports whether a handout was saved, already present, unavailable from the course listing, or excluded from the request.
+
+- Set `writeSummary: false` for results in chat without Markdown or JSON run reports. The default is `true` for existing callers.
 
 - Choose courses with `courseIds`, `term`, or `allCourses`.
 - Other arguments: `includeStaffCourses`, `include`, `downloadPath` (default `~/Downloads/Gradescope`), `existing` (`skip` or `keep_both`), `dryRun`.

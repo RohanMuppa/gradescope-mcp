@@ -20,6 +20,8 @@ export function registerDownloadTool(server: McpServer, ctx: GsContext): void {
         "Save the user's own Gradescope material to disk: the assignment's blank PDF (when the instructor shares it), their submitted files, the graded copy PDF with grader marks, a score and rubric note, and autograder output. " +
         "Folder layout: <folder>/<Term>/<Course>/<Assignment>/. Say which courses with courseIds (from list_courses), term (\"Fall 2026\" or \"current\"), or allCourses. Never guess \"all\": ask the user first. " +
         "Use dryRun true first when the user says 'everything'; it lists the plan and creates nothing. " +
+        "Use the same call for first and repeat downloads. It saves shared handouts from the course listing even for unsubmitted assignments, without opening their assignment pages. Report the unsubmitted entries and their handout status when relevant. " +
+        "For chat requests pass writeSummary false unless the user asks for report files. Report results in chat. If the user wants their existing assignment layout, inspect their folders and honor that layout when placing files. " +
         "Safe to run again: files already saved are skipped, files the user edited or created are never overwritten, and grades that were not released are retried later. " +
         "Courses where the user is TA or instructor are skipped unless includeStaffCourses is true. Programming submissions are saved as listed, not unzipped. " +
         "The default folder is ~/Downloads/Gradescope; confirm the folder with the user the first time and reuse it. " +
@@ -33,6 +35,7 @@ export function registerDownloadTool(server: McpServer, ctx: GsContext): void {
         include: z.array(Kind).min(1).default(ALL_KINDS).describe("What to save per assignment. Default: all five. Missing items are reported, not errors."),
         downloadPath: z.string().min(1).optional().describe("Absolute folder to save into. Default ~/Downloads/Gradescope. Hidden and system folders are refused."),
         existing: z.enum(["skip", "keep_both"]).default("skip").describe("skip (default): never overwrite. keep_both: if Gradescope's graded copy or score note changed and you edited the old one, save the new one as 'name (1).ext'. Untouched files we wrote are refreshed either way."),
+        writeSummary: looseBoolean().default(true).describe("Write Markdown and JSON run reports. Pass false for chat-only results."),
         dryRun: looseBoolean().default(false).describe("Plan only: download nothing, create no folders."),
         maxFiles: z.coerce.number().int().min(1).max(5000).default(500).describe("Stop after this many files."),
         maxMinutes: z.coerce.number().int().min(1).max(120).default(8).describe("Stop after this many minutes; run again to continue."),

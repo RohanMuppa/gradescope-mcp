@@ -2,6 +2,10 @@
 
 What changed in each published version, newest first. Every change that ships to users adds a line under its version here ([how](docs/internals/releasing.md)). Write the line for someone who uses the server: say what they will notice, not what the code does.
 
+## 1.2.4 (2026-12-04)
+
+- fix: repeat downloads pick up shared handouts for unsubmitted assignments without opening their pages. Results identify unsubmitted assignments, and chats can skip saving report files.
+
 ## 1.2.3 (2026-12-03)
 
 - docs: a shorter README intro and setup paragraph.

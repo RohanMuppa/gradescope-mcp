@@ -14,7 +14,7 @@ Score and rubric.md    score, points per question, rubric items, comments
 Autograder output.md   programming assignments
 ```
 
-The default folder is `~/Downloads/Gradescope`. The run also writes `Gradescope download summary.md` (what was saved, the problems, and the courses skipped on purpose) and the state file `.gradescope-sync.json`.
+The default folder is `~/Downloads/Gradescope`. The run writes the state file `.gradescope-sync.json`. With `writeSummary` enabled it also writes `Gradescope download summary.md` and a JSON report.
 
 ## Where the folder may be
 
@@ -38,7 +38,7 @@ The limits ([defaults](../reference/tools.md#download_course_content)) end the r
 
 ## What it never does
 
-- **It never opens a row that has only a Submit button.** Opening an unsubmitted timed quiz can start its clock. Rows with no submission link are skipped. **Why:** found on the real site (2026-12-02).
+- **It never opens a row that has only a Submit button.** Opening an unsubmitted timed quiz can start its clock. The downloader can fetch a handout directly from the row’s `data-template-url` without visiting the assignment page. **Why:** the course listing exposed a working handout link for an unsubmitted assignment on 2026-12-02.
 - **It never sends your cookies to storage links.** Files behind signed links are fetched without Gradescope cookies, and only `https` links on `gradescope.com`, `amazonaws.com` and `cloudfront.net` are accepted (`assertSignedUrl`).
 - **It never trusts a PDF by its name.** Every PDF is checked to start with `%PDF`.
 - **It skips staff courses** unless `includeStaffCourses` is `true`. For those it saves only the assignment list.

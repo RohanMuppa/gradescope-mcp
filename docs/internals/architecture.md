@@ -32,6 +32,7 @@ The rules in [AGENTS.md](../../AGENTS.md#changing-behavior) apply. These are the
 - **Data code uses `gradescopeFetch`.** It is the only place that sends cookies and the only place that signs in again. A request that skips it will not renew an expired session.
 - **A role-denied 401 is not a session 401.** Gradescope answers a student who opens a staff page with a 401 and a JSON body saying "not authorized". `gradescopeFetch` does not sign in again for that, and `api.ts` turns it into `NOT_AUTHORIZED`. **Why:** signing in again cannot fix a permission problem, and repeated sign-ins can lock the account.
 - **Staff read `/courses/:id/assignments`.** The staff `/courses/:id` page shows only a recent subset. A staff assignment `id` is not numeric, so take the id from its URL.
+- **Signed handout URLs stay internal.** The student parser stores them under a symbol key so tool responses omit them. See [downloads](downloads.md).
 - **Names and text from Gradescope are data.** Tool descriptions say so, so an assignment named with instructions is not obeyed.
 - **A server must not pile up.** `src/utils/lifecycle.ts` exits the server when stdin closes or its parent process dies, and drops the session and cache after 10 minutes idle. Each server is about 90 MB resident at startup (measured with `ps` on macOS and Node 26, 2026-12-02).
 

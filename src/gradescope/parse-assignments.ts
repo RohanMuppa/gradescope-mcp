@@ -11,7 +11,7 @@
 import * as cheerio from "cheerio";
 import { ParseError } from "../utils/errors.js";
 import { reactProps } from "./html.js";
-import type { StaffAssignment, StudentAssignment, StudentStatus } from "./types.js";
+import { listedHandout, type StaffAssignment, type StudentAssignment, type StudentStatus } from "./types.js";
 
 /** "2026-10-01 23:59:00 -0400" to "2026-10-01T23:59:00-04:00". Unrecognised input is returned as is. */
 export function toIsoWithOffset(raw: string | undefined): string | undefined {
@@ -66,6 +66,7 @@ export function parseStudentAssignments(html: string): StudentAssignment[] {
       dueDate: toIsoWithOffset(dues.eq(0).attr("datetime")),
       lateDueDate: toIsoWithOffset(dues.eq(1).attr("datetime")),
       canSubmit: submit.length > 0,
+      [listedHandout]: submit.attr("data-template-url")?.trim() || undefined,
       late: /\blate\b/i.test(statusText),
     });
   });

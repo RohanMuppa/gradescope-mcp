@@ -8,6 +8,7 @@
 import { join, posix } from "node:path";
 import { mkdir } from "node:fs/promises";
 import { LOGIN_COMMAND } from "../auth/session.js";
+import { BASE_URL } from "../gradescope/auth.js";
 import {
   getSubmissionDetail,
   listCourseAssignments,
@@ -15,7 +16,7 @@ import {
   type GsContext,
 } from "../gradescope/api.js";
 import { resolveTerm, termsInOrder } from "../gradescope/parse-courses.js";
-import type { Course, StaffAssignment, StudentAssignment, SubmissionDetail } from "../gradescope/types.js";
+import { listedHandout, type Course, type StaffAssignment, type StudentAssignment, type SubmissionDetail } from "../gradescope/types.js";
 import { GradescopeError } from "../utils/errors.js";
 import {
   exists,
@@ -40,6 +41,7 @@ export interface DownloadOptions {
   downloadPath?: string;
   existing: "skip" | "keep_both";
   dryRun: boolean;
+  writeSummary?: boolean;
   maxFiles: number;
   maxMinutes: number;
   maxTotalMB: number;
@@ -70,6 +72,7 @@ export interface DownloadResult {
   problems: Array<{ course: string; assignment?: string; what: string; reason: string }>;
   skippedCourses: Array<{ courseId: string; reason: string }>;
   summaryFile?: string;
+  unsubmitted: Array<{ course: string; assignment: string; handout: Outcome | "no_link" | "excluded" }>;
   plan?: Array<{ course: string; term: string; role: string; assignments: Array<{ name: string; action: string }> }>;
 }
 
@@ -144,6 +147,7 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
     bytes: 0,
     problems: [],
     skippedCourses: [],
+    unsubmitted: [],
   };
   const rows: SummaryRow[] = [];
   const allProblems: DownloadResult["problems"] = [];
@@ -175,6 +179,7 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
       course: Course;
       folder: string;
       row: StudentAssignment;
+      unsubmitted?: DownloadResult["unsubmitted"][number];
     }
     const jobs: Job[] = [];
     const plan: NonNullable<DownloadResult["plan"]> = [];
@@ -193,6 +198,17 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
         for (const row of listing.assignments) {
           result.counts.assignments += 1;
           if (!row.submissionId) {
+            const handout = row.assignmentId && row[listedHandout];
+            const requested = opts.include.includes("assignment_pdf");
+            const unsubmitted: DownloadResult["unsubmitted"][number] = {
+              course: label, assignment: row.name, handout: !requested ? "excluded" : handout ? "not_attempted" : "no_link",
+            };
+            result.unsubmitted.push(unsubmitted);
+            if (requested && handout) {
+              planned.push({ name: row.name, action: "will check shared handout only (assignment page stays closed)" });
+              jobs.push({ course, folder, row, unsubmitted });
+              continue;
+            }
             planned.push({ name: row.name, action: row.canSubmit ? "skipped: not submitted yet (not opened)" : "skipped: nothing submitted" });
             rows.push({ course: label, assignment: row.name, outcomes: { submission: "not available (no submission)" } });
             count("not_available");
@@ -250,6 +266,7 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
 
     async function processJob(job: Job, outcomes: Partial<Record<ArtifactKind, string>>): Promise<void> {
       const { course, row } = job;
+      const kinds: ArtifactKind[] = job.unsubmitted ? ["assignment_pdf"] : opts.include;
       const label = `${course.shortName} ${course.name}`.trim();
       const cState = (manifest.courses[course.courseId] ??= { term: course.term, folder: job.folder, assignments: {} });
       const aid = row.assignmentId as string;
@@ -267,12 +284,13 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
       const rel = (name: string) => posix.join(cState.folder, state.folder, name);
 
       const record = (kind: ArtifactKind, o: Outcome, text: string) => {
+        if (job.unsubmitted) job.unsubmitted.handout = o;
         outcomes[kind] = text;
         count(o);
       };
 
-      if (state.fingerprint === fp && Object.keys(state.pending).length === 0 && (await fastPathOk(state, opts.include, root, now()))) {
-        for (const k of opts.include) {
+      if (state.fingerprint === fp && (job.unsubmitted || Object.keys(state.pending).length === 0) && (await fastPathOk(state, kinds, root, now()))) {
+        for (const k of kinds) {
           const un = state.unavailable[k];
           if (un) record(k, "not_available", `not available (${un.reason})`);
           else record(k, "skipped", "already saved");
@@ -280,10 +298,10 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
         return;
       }
 
-      let detail: SubmissionDetail;
+      let detail: SubmissionDetail | undefined;
       try {
         checkCaps();
-        detail = await getSubmissionDetail(ctx, course.courseId, aid, row.submissionId as string);
+        if (row.submissionId) detail = await getSubmissionDetail(ctx, course.courseId, aid, row.submissionId);
       } catch (err) {
         if (err instanceof StopRun) throw err;
         if (err instanceof GradescopeError && (err.code === "AUTH_REQUIRED" || err.code === "AUTH_EXPIRED")) throw new StopRun("auth");
@@ -360,10 +378,18 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
         record(kind, "pending", `waiting: ${reason}`);
       };
 
-      for (const kind of opts.include) {
+      for (const kind of kinds) {
         try {
           delete state.unavailable[kind];
-          if (kind === "assignment_pdf") {
+          if (!detail) {
+            const url = new URL(row[listedHandout]!, BASE_URL);
+            await place(kind, [{
+              name: "Assignment.pdf",
+              get: () => url.origin === BASE_URL
+                ? fetchGradescopeFile(ctx, url.pathname + url.search, { expectPdf: true })
+                : fetchSigned(ctx, url.href, { expectPdf: true }),
+            }]);
+          } else if (kind === "assignment_pdf") {
             if (!detail.templateUrl) unavailable(kind, "instructor did not share the template");
             else {
               const url = detail.templateUrl;
@@ -427,10 +453,12 @@ export async function runDownload(opts: DownloadOptions, deps: RunDeps): Promise
         };
         await mkdir(root, { recursive: true });
         await saveManifest(root, manifest);
-        const md = join(root, "Gradescope download summary.md");
-        await writeAtomic(md, summaryMd(data));
-        await writeAtomic(join(root, "Gradescope download summary.json"), JSON.stringify({ ...data, rows }, null, 2));
-        result.summaryFile = md;
+        if (opts.writeSummary !== false) {
+          const md = join(root, "Gradescope download summary.md");
+          await writeAtomic(md, summaryMd(data));
+          await writeAtomic(join(root, "Gradescope download summary.json"), JSON.stringify({ ...data, rows }, null, 2));
+          result.summaryFile = md;
+        }
       } catch {
         // the run's own result is still returned
       }
@@ -472,7 +500,7 @@ async function saveStaffList(
 function describe(r: DownloadResult): string {
   const c = r.counts;
   if (r.dryRun) {
-    return `Dry run: nothing was downloaded or created. ${c.courses} course(s) planned, ${c.assignments} assignment(s) listed, ${c.not_attempted} would be opened and checked (about one request each, roughly ${Math.ceil(c.not_attempted / 60)} minute(s)). Skipped courses: ${r.skippedCourses.length}.`;
+    return `Dry run: nothing was downloaded or created. ${c.courses} course(s) planned, ${c.assignments} assignment(s) listed, ${c.not_attempted} would be checked (about one request each, roughly ${Math.ceil(c.not_attempted / 60)} minute(s)). Skipped courses: ${r.skippedCourses.length}.`;
   }
   const parts = [
     `Saved ${c.downloaded} file(s) (${(r.bytes / 1048576).toFixed(1)} MB) into ${r.root}.`,
@@ -480,6 +508,7 @@ function describe(r: DownloadResult): string {
   ];
   if (r.stopped === "auth") parts.push(`Stopped because the Gradescope sign-in was lost. Sign in again with \`${LOGIN_COMMAND}\`, then run again to continue.`);
   else if (r.stopped) parts.push(`Stopped early (${r.stopped.replace(/_/g, " ")}). ${c.not_attempted} assignment(s) not attempted. Run again to continue; saved files are skipped.`);
+  if (r.unsubmitted.length) parts.push(`${r.unsubmitted.length} assignment(s) have no submission. See unsubmitted for handout status.`);
   if (r.summaryFile) parts.push(`A summary is in ${r.summaryFile}.`);
   return parts.join(" ");
 }
