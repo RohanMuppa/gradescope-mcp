@@ -4,6 +4,8 @@ What changed in each published version, newest first. Every change that ships to
 
 ## 1.2.4 (2026-12-04)
 
+2026-12-05 · main · download fix `a326b9c` · npm publish pending at push. GitHub branch cleanup archives the legacy implementation at `archive/v1.0-gradescope-mcp`.
+
 - fix: repeat downloads pick up shared handouts for unsubmitted assignments without opening their pages. Results identify unsubmitted assignments, and chats can skip saving report files.
 
 ## 1.2.3 (2026-12-03)
